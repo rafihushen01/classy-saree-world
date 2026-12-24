@@ -1,0 +1,11 @@
+# Classy Saree World — research (2026-12-25)
+- Facebook: facebook.com/Classysareeworld — 190,852 followers, 17,168 talking about this, 2 following.
+- Bio: "We R Sister Concern Of Classy Fashion || Authentic Imported Saree Retailer and Wholesaler"
+- Logo: black/gold crown "C", tagline "stay stylish stay new" (saved public/brand/logo.jpg).
+- Showroom (from their video captions): Mirpur 10 Metro Station, Metro Pillar 242, BFC Restaurant Building, Lift 12, Dhaka. Mobile 01726245057. WhatsApp +8801334996622.
+- Selling style: daily live/reels (Boutique Party, Katan Gadwal, Boutique Khaddi, Budget Party), COD nationwide (সারা দেশে ক্যাশ অন ডেলিভারি).
+- Reel views seen: up to 125K. Recent videos hours old — very active page.
+- Reviews: "Not yet rated (1 review)" — Sajeda Islam recommends (13 Aug 2026), praised exchange of 1 of 3 sarees, called page trustworthy. Used verbatim on site; other two reviews clearly labelled sample-style.
+- Website check: NO existing website found — web search for brand + .com/.com.bd and phone numbers returns no official site; Facebook is their only storefront. (Fun fact for pitch: 190K followers, zero website.)
+- Other social: no Instagram/TikTok/YouTube found under this brand in search.
+- Assets: 60 real product photos downloaded from their public Facebook photos/reels (public/products/), logo, 4 real reel embeds.

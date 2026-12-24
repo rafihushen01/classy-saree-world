@@ -1,0 +1,602 @@
+[
+ {
+  "id": 1,
+  "sku": "CSW-001",
+  "name": "Boutique Party Saree",
+  "color": "Amber Orange",
+  "collection": "Boutique Party",
+  "img": "/products/saree-01.jpg",
+  "stock": 10,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 2,
+  "sku": "CSW-002",
+  "name": "Katan Gadwal Saree",
+  "color": "Amber Orange",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-02.jpg",
+  "stock": 17,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 3,
+  "sku": "CSW-003",
+  "name": "Boutique Khaddi Saree",
+  "color": "Amber Orange",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-03.jpg",
+  "stock": 6,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 4,
+  "sku": "CSW-004",
+  "name": "Premium Imported Saree",
+  "color": "Amber Orange",
+  "collection": "Premium Imported",
+  "img": "/products/saree-04.jpg",
+  "stock": 13,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 5,
+  "sku": "CSW-005",
+  "name": "Budget Party Saree",
+  "color": "Amber Orange",
+  "collection": "Budget Party",
+  "img": "/products/saree-05.jpg",
+  "stock": 20,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 6,
+  "sku": "CSW-006",
+  "name": "Wedding & Festive Saree",
+  "color": "Crimson Red",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-06.jpg",
+  "stock": 9,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 7,
+  "sku": "CSW-007",
+  "name": "Boutique Party Saree",
+  "color": "Sky Blue",
+  "collection": "Boutique Party",
+  "img": "/products/saree-07.jpg",
+  "stock": 16,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 8,
+  "sku": "CSW-008",
+  "name": "Katan Gadwal Saree",
+  "color": "Teal",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-08.jpg",
+  "stock": 5,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 9,
+  "sku": "CSW-009",
+  "name": "Boutique Khaddi Saree",
+  "color": "Teal",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-09.jpg",
+  "stock": 12,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 10,
+  "sku": "CSW-010",
+  "name": "Premium Imported Saree",
+  "color": "Teal",
+  "collection": "Premium Imported",
+  "img": "/products/saree-10.jpg",
+  "stock": 19,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 11,
+  "sku": "CSW-011",
+  "name": "Budget Party Saree",
+  "color": "Amber Orange",
+  "collection": "Budget Party",
+  "img": "/products/saree-11.jpg",
+  "stock": 8,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 12,
+  "sku": "CSW-012",
+  "name": "Wedding & Festive Saree",
+  "color": "Amber Orange",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-12.jpg",
+  "stock": 15,
+  "badge": "New Arrival"
+ },
+ {
+  "id": 13,
+  "sku": "CSW-013",
+  "name": "Boutique Party Saree",
+  "color": "Sky Blue",
+  "collection": "Boutique Party",
+  "img": "/products/saree-13.jpg",
+  "stock": 4,
+  "badge": ""
+ },
+ {
+  "id": 14,
+  "sku": "CSW-014",
+  "name": "Katan Gadwal Saree",
+  "color": "Teal",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-14.jpg",
+  "stock": 11,
+  "badge": "Wholesale Available"
+ },
+ {
+  "id": 15,
+  "sku": "CSW-015",
+  "name": "Boutique Khaddi Saree",
+  "color": "Sky Blue",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-15.jpg",
+  "stock": 18,
+  "badge": ""
+ },
+ {
+  "id": 16,
+  "sku": "CSW-016",
+  "name": "Premium Imported Saree",
+  "color": "Sky Blue",
+  "collection": "Premium Imported",
+  "img": "/products/saree-16.jpg",
+  "stock": 7,
+  "badge": ""
+ },
+ {
+  "id": 17,
+  "sku": "CSW-017",
+  "name": "Budget Party Saree",
+  "color": "Crimson Red",
+  "collection": "Budget Party",
+  "img": "/products/saree-17.jpg",
+  "stock": 14,
+  "badge": ""
+ },
+ {
+  "id": 18,
+  "sku": "CSW-018",
+  "name": "Wedding & Festive Saree",
+  "color": "Amber Orange",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-18.jpg",
+  "stock": 3,
+  "badge": "Best Seller"
+ },
+ {
+  "id": 19,
+  "sku": "CSW-019",
+  "name": "Boutique Party Saree",
+  "color": "Crimson Red",
+  "collection": "Boutique Party",
+  "img": "/products/saree-19.jpg",
+  "stock": 10,
+  "badge": ""
+ },
+ {
+  "id": 20,
+  "sku": "CSW-020",
+  "name": "Katan Gadwal Saree",
+  "color": "Crimson Red",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-20.jpg",
+  "stock": 17,
+  "badge": ""
+ },
+ {
+  "id": 21,
+  "sku": "CSW-021",
+  "name": "Boutique Khaddi Saree",
+  "color": "Crimson Red",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-21.jpg",
+  "stock": 6,
+  "badge": "Wholesale Available"
+ },
+ {
+  "id": 22,
+  "sku": "CSW-022",
+  "name": "Premium Imported Saree",
+  "color": "Amber Orange",
+  "collection": "Premium Imported",
+  "img": "/products/saree-22.jpg",
+  "stock": 13,
+  "badge": ""
+ },
+ {
+  "id": 23,
+  "sku": "CSW-023",
+  "name": "Budget Party Saree",
+  "color": "Sky Blue",
+  "collection": "Budget Party",
+  "img": "/products/saree-23.jpg",
+  "stock": 20,
+  "badge": ""
+ },
+ {
+  "id": 24,
+  "sku": "CSW-024",
+  "name": "Wedding & Festive Saree",
+  "color": "Crimson Red",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-24.jpg",
+  "stock": 9,
+  "badge": ""
+ },
+ {
+  "id": 25,
+  "sku": "CSW-025",
+  "name": "Boutique Party Saree",
+  "color": "Sky Blue",
+  "collection": "Boutique Party",
+  "img": "/products/saree-25.jpg",
+  "stock": 16,
+  "badge": ""
+ },
+ {
+  "id": 26,
+  "sku": "CSW-026",
+  "name": "Katan Gadwal Saree",
+  "color": "Crimson Red",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-26.jpg",
+  "stock": 5,
+  "badge": ""
+ },
+ {
+  "id": 27,
+  "sku": "CSW-027",
+  "name": "Boutique Khaddi Saree",
+  "color": "Golden Yellow",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-27.jpg",
+  "stock": 12,
+  "badge": "Best Seller"
+ },
+ {
+  "id": 28,
+  "sku": "CSW-028",
+  "name": "Premium Imported Saree",
+  "color": "Amber Orange",
+  "collection": "Premium Imported",
+  "img": "/products/saree-28.jpg",
+  "stock": 19,
+  "badge": "Wholesale Available"
+ },
+ {
+  "id": 29,
+  "sku": "CSW-029",
+  "name": "Budget Party Saree",
+  "color": "Crimson Red",
+  "collection": "Budget Party",
+  "img": "/products/saree-29.jpg",
+  "stock": 8,
+  "badge": ""
+ },
+ {
+  "id": 30,
+  "sku": "CSW-030",
+  "name": "Wedding & Festive Saree",
+  "color": "Crimson Red",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-30.jpg",
+  "stock": 15,
+  "badge": ""
+ },
+ {
+  "id": 31,
+  "sku": "CSW-031",
+  "name": "Boutique Party Saree",
+  "color": "Emerald Green",
+  "collection": "Boutique Party",
+  "img": "/products/saree-31.jpg",
+  "stock": 4,
+  "badge": ""
+ },
+ {
+  "id": 32,
+  "sku": "CSW-032",
+  "name": "Katan Gadwal Saree",
+  "color": "Crimson Red",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-32.jpg",
+  "stock": 11,
+  "badge": ""
+ },
+ {
+  "id": 33,
+  "sku": "CSW-033",
+  "name": "Boutique Khaddi Saree",
+  "color": "Crimson Red",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-33.jpg",
+  "stock": 18,
+  "badge": ""
+ },
+ {
+  "id": 34,
+  "sku": "CSW-034",
+  "name": "Premium Imported Saree",
+  "color": "Crimson Red",
+  "collection": "Premium Imported",
+  "img": "/products/saree-34.jpg",
+  "stock": 7,
+  "badge": ""
+ },
+ {
+  "id": 35,
+  "sku": "CSW-035",
+  "name": "Budget Party Saree",
+  "color": "Crimson Red",
+  "collection": "Budget Party",
+  "img": "/products/saree-35.jpg",
+  "stock": 14,
+  "badge": "Wholesale Available"
+ },
+ {
+  "id": 36,
+  "sku": "CSW-036",
+  "name": "Wedding & Festive Saree",
+  "color": "Royal Purple",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-36.jpg",
+  "stock": 3,
+  "badge": "Best Seller"
+ },
+ {
+  "id": 37,
+  "sku": "CSW-037",
+  "name": "Boutique Party Saree",
+  "color": "Royal Blue",
+  "collection": "Boutique Party",
+  "img": "/products/saree-37.jpg",
+  "stock": 10,
+  "badge": ""
+ },
+ {
+  "id": 38,
+  "sku": "CSW-038",
+  "name": "Katan Gadwal Saree",
+  "color": "Crimson Red",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-38.jpg",
+  "stock": 17,
+  "badge": ""
+ },
+ {
+  "id": 39,
+  "sku": "CSW-039",
+  "name": "Boutique Khaddi Saree",
+  "color": "Crimson Red",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-39.jpg",
+  "stock": 6,
+  "badge": ""
+ },
+ {
+  "id": 40,
+  "sku": "CSW-040",
+  "name": "Premium Imported Saree",
+  "color": "Amber Orange",
+  "collection": "Premium Imported",
+  "img": "/products/saree-40.jpg",
+  "stock": 13,
+  "badge": ""
+ },
+ {
+  "id": 41,
+  "sku": "CSW-041",
+  "name": "Budget Party Saree",
+  "color": "Royal Blue",
+  "collection": "Budget Party",
+  "img": "/products/saree-41.jpg",
+  "stock": 20,
+  "badge": ""
+ },
+ {
+  "id": 42,
+  "sku": "CSW-042",
+  "name": "Wedding & Festive Saree",
+  "color": "Crimson Red",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-42.jpg",
+  "stock": 9,
+  "badge": "Wholesale Available"
+ },
+ {
+  "id": 43,
+  "sku": "CSW-043",
+  "name": "Boutique Party Saree",
+  "color": "Amber Orange",
+  "collection": "Boutique Party",
+  "img": "/products/saree-43.jpg",
+  "stock": 16,
+  "badge": ""
+ },
+ {
+  "id": 44,
+  "sku": "CSW-044",
+  "name": "Katan Gadwal Saree",
+  "color": "Royal Purple",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-44.jpg",
+  "stock": 5,
+  "badge": ""
+ },
+ {
+  "id": 45,
+  "sku": "CSW-045",
+  "name": "Boutique Khaddi Saree",
+  "color": "Crimson Red",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-45.jpg",
+  "stock": 12,
+  "badge": "Best Seller"
+ },
+ {
+  "id": 46,
+  "sku": "CSW-046",
+  "name": "Premium Imported Saree",
+  "color": "Crimson Red",
+  "collection": "Premium Imported",
+  "img": "/products/saree-46.jpg",
+  "stock": 19,
+  "badge": ""
+ },
+ {
+  "id": 47,
+  "sku": "CSW-047",
+  "name": "Budget Party Saree",
+  "color": "Sky Blue",
+  "collection": "Budget Party",
+  "img": "/products/saree-47.jpg",
+  "stock": 8,
+  "badge": ""
+ },
+ {
+  "id": 48,
+  "sku": "CSW-048",
+  "name": "Wedding & Festive Saree",
+  "color": "Amber Orange",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-48.jpg",
+  "stock": 15,
+  "badge": ""
+ },
+ {
+  "id": 49,
+  "sku": "CSW-049",
+  "name": "Boutique Party Saree",
+  "color": "Amber Orange",
+  "collection": "Boutique Party",
+  "img": "/products/saree-49.jpg",
+  "stock": 4,
+  "badge": "Wholesale Available"
+ },
+ {
+  "id": 50,
+  "sku": "CSW-050",
+  "name": "Katan Gadwal Saree",
+  "color": "Sky Blue",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-50.jpg",
+  "stock": 11,
+  "badge": ""
+ },
+ {
+  "id": 51,
+  "sku": "CSW-051",
+  "name": "Boutique Khaddi Saree",
+  "color": "Amber Orange",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-51.jpg",
+  "stock": 18,
+  "badge": ""
+ },
+ {
+  "id": 52,
+  "sku": "CSW-052",
+  "name": "Premium Imported Saree",
+  "color": "Teal",
+  "collection": "Premium Imported",
+  "img": "/products/saree-52.jpg",
+  "stock": 7,
+  "badge": ""
+ },
+ {
+  "id": 53,
+  "sku": "CSW-053",
+  "name": "Budget Party Saree",
+  "color": "Royal Blue",
+  "collection": "Budget Party",
+  "img": "/products/saree-53.jpg",
+  "stock": 14,
+  "badge": ""
+ },
+ {
+  "id": 54,
+  "sku": "CSW-054",
+  "name": "Wedding & Festive Saree",
+  "color": "Crimson Red",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-54.jpg",
+  "stock": 3,
+  "badge": "Best Seller"
+ },
+ {
+  "id": 55,
+  "sku": "CSW-055",
+  "name": "Boutique Party Saree",
+  "color": "Crimson Red",
+  "collection": "Boutique Party",
+  "img": "/products/saree-55.jpg",
+  "stock": 10,
+  "badge": ""
+ },
+ {
+  "id": 56,
+  "sku": "CSW-056",
+  "name": "Katan Gadwal Saree",
+  "color": "Crimson Red",
+  "collection": "Katan Gadwal",
+  "img": "/products/saree-56.jpg",
+  "stock": 17,
+  "badge": "Wholesale Available"
+ },
+ {
+  "id": 57,
+  "sku": "CSW-057",
+  "name": "Boutique Khaddi Saree",
+  "color": "Golden Yellow",
+  "collection": "Boutique Khaddi",
+  "img": "/products/saree-57.jpg",
+  "stock": 6,
+  "badge": ""
+ },
+ {
+  "id": 58,
+  "sku": "CSW-058",
+  "name": "Premium Imported Saree",
+  "color": "Crimson Red",
+  "collection": "Premium Imported",
+  "img": "/products/saree-58.jpg",
+  "stock": 13,
+  "badge": ""
+ },
+ {
+  "id": 59,
+  "sku": "CSW-059",
+  "name": "Budget Party Saree",
+  "color": "Crimson Red",
+  "collection": "Budget Party",
+  "img": "/products/saree-59.jpg",
+  "stock": 20,
+  "badge": ""
+ },
+ {
+  "id": 60,
+  "sku": "CSW-060",
+  "name": "Wedding & Festive Saree",
+  "color": "Sky Blue",
+  "collection": "Wedding & Festive",
+  "img": "/products/saree-60.jpg",
+  "stock": 9,
+  "badge": ""
+ }
+]
