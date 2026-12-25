@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
-import {LayoutDashboard,ShoppingBag,Boxes,Users,LogOut,Search,Download,MessageCircle,TrendingUp,Clock,Star,FileText,Ticket,Truck,BarChart3,ShieldCheck,Settings,Printer,Trash2,PackageCheck} from 'lucide-react';
+import {LayoutDashboard,ShoppingBag,Boxes,Users,LogOut,Search,Download,MessageCircle,TrendingUp,Clock,Star,FileText,Ticket,Truck,BarChart3,ShieldCheck,Settings,Printer,Trash2,PackageCheck,Menu,X,Pin,PinOff,ImagePlus,ArrowRight} from 'lucide-react';
 import productsData from '../../data/products.json';
 import {getProducts,getReviews,getContent,getSettings,getCoupons,getUsers,getLeads,getOrders,saveOrders,orderTotals,fmtTk,save,STATUSES,DEFAULT_REVIEWS,DEFAULT_CONTENT,DEFAULT_SETTINGS,DEFAULT_COUPONS,DEFAULT_USERS} from '../../lib/csw-store';
 
@@ -15,7 +15,7 @@ export default function Admin(){
   const [auth,setAuth]=useState(false);const [email,setEmail]=useState('');const [pass,setPass]=useState('');const [err,setErr]=useState('');
   const [tab,setTab]=useState('dashboard');const [orders,setOrders]=useState([]);const [leads,setLeads]=useState([]);
   const [stock,setStock]=useState(()=>Object.fromEntries(productsData.map(p=>[p.id,p.stock])));
-  const [q,setQ]=useState('');const [statusF,setStatusF]=useState('All');const [selOrder,setSelOrder]=useState(null);
+  const [q,setQ]=useState('');const [sideOpen,setSideOpen]=useState(false);const [featQ,setFeatQ]=useState('');const [pins,setPins]=useState(['orders','products','content']);const [upMsg,setUpMsg]=useState('');const [statusF,setStatusF]=useState('All');const [selOrder,setSelOrder]=useState(null);
   const [prods,setProds]=useState(productsData);const [revs,setRevs]=useState(DEFAULT_REVIEWS);const [content,setContent]=useState(DEFAULT_CONTENT);
   const [settings,setSettings]=useState(DEFAULT_SETTINGS);const [coupons,setCoupons]=useState(DEFAULT_COUPONS);const [users,setUsers]=useState(DEFAULT_USERS);
   const [pf,setPf]=useState({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',stock:10,badge:'',price:'',active:true});
@@ -31,7 +31,7 @@ export default function Admin(){
   const saveAllOrders=v=>{setOrders(v);saveOrders(v)};
   useEffect(()=>{setAuth(sessionStorage.getItem('csw-admin')==='1');
     try{setOrders(getOrders());setLeads(getLeads());setProds(getProducts());setRevs(getReviews());setContent(getContent());setSettings(getSettings());setCoupons(getCoupons());setUsers(getUsers());
-      const s=JSON.parse(localStorage.getItem('csw-stock')||'null');if(s)setStock(s)}catch{}},[]);
+      const s=JSON.parse(localStorage.getItem('csw-stock')||'null');if(s)setStock(s);const pn=JSON.parse(localStorage.getItem('csw-admin-pins')||'null');if(Array.isArray(pn))setPins(pn);const h=location.hash.replace('#','');if(h)setTab(h)}catch{}},[]);
   const login=async e=>{e.preventDefault();
     try{let r;for(let i=0;i<3;i++){try{r=await fetch('https://classy-saree-world-api.rafikhan.workers.dev/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pass})});break}catch(e){if(i===2)throw e;await new Promise(x=>setTimeout(x,700))}}
       const d=await r.json();if(r.ok&&d.token){sessionStorage.setItem('csw-admin','1');sessionStorage.setItem('csw-token',d.token);setAuth(true);setErr('');return}
@@ -47,6 +47,14 @@ export default function Admin(){
   const orderRows=orders.filter(o=>(statusF==='All'||o.status===statusF)&&(o.id+o.name+o.phone+o.items.map(i=>i.sku).join()).toLowerCase().includes(q.toLowerCase()));
   const exportOrders=()=>csv('classy-orders.csv',[['Order','Date','Customer','Phone','Address','Area','Items','Source','Coupon','Delivery','Discount','Total','Status'],...orders.map(o=>[o.id,o.at,o.name,o.phone,o.address,o.area,o.items.map(i=>`${i.sku}x${i.qty}`).join(' '),o.source||'',o.coupon||'',o.deliveryCharge||0,o.discount||0,orderTotals(o).total??'Price on request',o.status])]);
 
+  const go=k=>{setTab(k);setQ('');setFeatQ('');setSideOpen(false);try{history.replaceState(null,'','#'+k)}catch{};window.scrollTo({top:0})};
+  const togglePin=k=>{const n=pins.includes(k)?pins.filter(x=>x!==k):[...pins,k];setPins(n);try{localStorage.setItem('csw-admin-pins',JSON.stringify(n))}catch{}};
+  const uploadImage=async(file,folder)=>{if(!file)return null;setUpMsg('Uploading to Cloudflare R2…');
+    try{const fd=new FormData();fd.append('file',file);fd.append('folder',folder||'classy-saree-world');
+      const t=sessionStorage.getItem('csw-token');
+      const r=await fetch('/api/upload',{method:'POST',headers:t?{authorization:'Bearer '+t}:{},body:fd});
+      const d=await r.json();if(r.ok&&d.url){setUpMsg('✓ Uploaded to Cloudflare R2');return d.url}
+      throw new Error(d.error||'upload failed')}catch(e){setUpMsg('R2 upload failed: '+e.message);return null}};
   if(!auth)return(<main style={{minHeight:'100dvh',background:'var(--black)',display:'grid',placeItems:'center',padding:20}}>
     <form onSubmit={login} style={{background:'#fff',borderRadius:26,padding:38,width:'min(420px,100%)',boxShadow:'0 30px 70px rgba(0,0,0,.5)'}}>
       <img src="/brand/logo.jpg" alt="Classy Saree World" style={{width:88,height:88,borderRadius:'50%',objectFit:'cover',margin:'0 auto',border:'3px solid var(--gold)'}}/>
@@ -60,24 +68,50 @@ export default function Admin(){
         <a href="/" style={{textAlign:'center',color:'var(--muted)',fontWeight:700}}>← Back to store</a>
       </div></form></main>);
 
-  const TABS=[['dashboard',LayoutDashboard,'Dashboard'],['orders',ShoppingBag,'Orders'],['customers',Users,'Customers'],['products',Boxes,'Products'],['inventory',PackageCheck,'Inventory'],['reviews',Star,'Reviews'],['content',FileText,'Site Content'],['wholesale',Users,'Wholesale'],['coupons',Ticket,'Coupons / Offers'],['delivery',Truck,'Delivery'],['reports',BarChart3,'Reports'],['users',ShieldCheck,'Users & Roles'],['settings',Settings,'Settings']];
+  const TABS=[['dashboard',LayoutDashboard,'Dashboard','Overview, revenue, pending orders, low stock'],['orders',ShoppingBag,'Orders','Confirm, pack, dispatch, invoice, WhatsApp'],['customers',Users,'Customers','Customer list, spend, WhatsApp'],['products',Boxes,'Products','Add edit delete saree, price, photo upload'],['inventory',PackageCheck,'Inventory','Stock count, low stock, sold out'],['reviews',Star,'Reviews','Customer reviews add edit delete'],['content',FileText,'Site Content & Banners','Hero banner image upload, stats, announcement'],['wholesale',Users,'Wholesale','Wholesale leads, shop quantity'],['coupons',Ticket,'Coupons / Offers','Discount code, free delivery offer'],['delivery',Truck,'Delivery','Inside outside Dhaka charge, COD'],['reports',BarChart3,'Reports','CSV export, print report'],['users',ShieldCheck,'Users & Roles','Team member, admin access'],['settings',Settings,'Settings','Store name, WhatsApp, address']];
+  const featResults=featQ.trim()?TABS.filter(([k,,l,d])=>(l+' '+d+' '+k).toLowerCase().includes(featQ.toLowerCase())):[];
+  const navItem=([k,Icon,l])=>(<div key={k} style={{display:'flex',alignItems:'center',gap:2}}>
+    <button onClick={()=>go(k)} style={{flex:1,display:'flex',gap:11,alignItems:'center',padding:'11px 14px',borderRadius:12,border:'none',fontWeight:800,textAlign:'left',fontSize:14,background:tab===k?'var(--gold)':'transparent',color:tab===k?'#000':'#fff',cursor:'pointer'}}><Icon size={17}/>{l}{k==='orders'&&orders.some(o=>o.status.startsWith('Pending'))&&<span style={{marginLeft:'auto',background:'#c0392b',color:'#fff',borderRadius:99,padding:'1px 9px',fontSize:12}}>{orders.filter(o=>o.status.startsWith('Pending')).length}</span>}</button>
+    <button title={pins.includes(k)?'Unpin':'Pin to top'} onClick={()=>togglePin(k)} style={{flex:'none',width:34,height:38,display:'grid',placeItems:'center',border:'none',borderRadius:10,background:'transparent',color:pins.includes(k)?'var(--gold)':'rgba(255,255,255,.45)',cursor:'pointer'}}>{pins.includes(k)?<Pin size={15}/>:<PinOff size={15}/>}</button></div>);
   const title={wholesale:'Wholesale leads',content:'Site content',users:'Users & roles',coupons:'Coupons / offers',delivery:'Delivery settings'}[tab]||tab;
-  return(<main style={{display:'grid',gridTemplateColumns:'248px 1fr',minHeight:'100dvh'}} className="admin-grid">
-    <style>{`@media(max-width:860px){.admin-grid{grid-template-columns:1fr!important}.admin-side{flex-direction:row!important;overflow-x:auto;align-items:center}.admin-side button,.admin-side a{white-space:nowrap}} @media print{.admin-side{display:none!important}.admin-grid{grid-template-columns:1fr!important}}`}</style>
-    <aside className="admin-side" style={{background:'var(--black)',color:'#fff',padding:20,display:'flex',flexDirection:'column',gap:5}}>
+  return(<main style={{display:'grid',gridTemplateColumns:'264px 1fr',minHeight:'100dvh'}} className="admin-grid">
+    <style>{`.admin-topbar{display:none}@media(max-width:860px){.admin-grid{grid-template-columns:1fr!important}.admin-side{position:fixed!important;inset:0 auto 0 0;width:min(300px,86vw);z-index:90;transform:translateX(-105%);transition:transform .28s ease;box-shadow:20px 0 60px rgba(0,0,0,.45)}.admin-side.open{transform:none}.admin-topbar{display:flex!important}.admin-scrim{display:block!important}} @media print{.admin-side,.admin-topbar{display:none!important}.admin-grid{grid-template-columns:1fr!important}}`}</style>
+    {sideOpen&&<div className="admin-scrim" onClick={()=>setSideOpen(false)} style={{display:'none',position:'fixed',inset:0,background:'rgba(0,0,0,.55)',zIndex:89}}/>}
+    <aside className={'admin-side'+(sideOpen?' open':'')} style={{background:'var(--black)',color:'#fff',padding:20,display:'flex',flexDirection:'column',gap:5,position:'sticky',top:0,height:'100dvh',overflowY:'auto'}}>
       <div style={{display:'flex',alignItems:'center',gap:11,marginBottom:16,flex:'none'}}>
         <img src="/brand/logo.jpg" alt="" style={{width:46,height:46,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)'}}/>
         <div><b className="serif">Classy Admin</b><div style={{fontSize:12,opacity:.7}}>Enterprise · Saree World</div></div></div>
-      {TABS.map(([k,Icon,l])=><button key={k} onClick={()=>{setTab(k);setQ('')}} style={{display:'flex',gap:11,alignItems:'center',padding:'11px 14px',borderRadius:12,border:'none',fontWeight:800,textAlign:'left',fontSize:14,background:tab===k?'var(--gold)':'transparent',color:tab===k?'#000':'#fff'}}><Icon size={17}/>{l}{k==='orders'&&orders.some(o=>o.status.startsWith('Pending'))&&<span style={{marginLeft:'auto',background:'#c0392b',color:'#fff',borderRadius:99,padding:'1px 9px',fontSize:12}}>{orders.filter(o=>o.status.startsWith('Pending')).length}</span>}</button>)}
+      <button aria-label="Close menu" onClick={()=>setSideOpen(false)} style={{alignSelf:'flex-end',background:'transparent',border:'none',color:'#fff',cursor:'pointer',padding:6}}><X size={20}/></button>
+      <div style={{position:'relative',marginBottom:10}}><Search size={16} style={{position:'absolute',left:13,top:14,color:'#8a7a55'}}/>
+      <input value={featQ} onChange={e=>setFeatQ(e.target.value)} placeholder="Search any feature… e.g. banner, price" style={{paddingLeft:38,background:'#1c1710',border:'1px solid #3a2f16',color:'#fff'}}/></div>
+      {featQ.trim()?<>{featResults.length?featResults.map(navItem):<p style={{padding:'8px 14px',opacity:.7,fontSize:13.5}}>No feature found. Try: orders, banner, price, stock…</p>}</>
+      :<>{pins.length>0&&<><div style={{padding:'4px 14px',fontSize:11,fontWeight:900,letterSpacing:1.5,color:'var(--gold)'}}>📌 PINNED</div>{TABS.filter(t=>pins.includes(t[0])).map(navItem)}</>}
+      <div style={{padding:'10px 14px 4px',fontSize:11,fontWeight:900,letterSpacing:1.5,opacity:.55}}>ALL FEATURES</div>{TABS.map(navItem)}</>}
       <div style={{padding:'11px 14px',fontSize:12.5,fontWeight:800,color:'#7ee2a8'}}>● Database connected</div><a href="/" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>← View store</a>
       <a href="/track" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>Order tracking page</a>
       <button onClick={()=>{sessionStorage.removeItem('csw-admin');sessionStorage.removeItem('csw-token');setAuth(false)}} style={{marginTop:'auto',display:'flex',gap:11,padding:'11px 14px',borderRadius:12,border:'1px solid #3a2f16',background:'transparent',color:'#fff',fontWeight:800}}><LogOut size={17}/> Sign out</button>
     </aside>
     <section style={{padding:'28px clamp(14px,3vw,38px)',overflowX:'hidden',minWidth:0}}>
+      <div className="admin-topbar" style={{alignItems:'center',gap:12,marginBottom:16,position:'sticky',top:0,zIndex:50,background:'var(--ivory,#faf6ee)',padding:'10px 0'}}>
+        <button aria-label="Open menu" onClick={()=>setSideOpen(true)} style={{flex:'none',width:46,height:46,display:'grid',placeItems:'center',borderRadius:13,border:'1px solid var(--line)',background:'#fff',cursor:'pointer'}}><Menu size={22}/></button>
+        <img src="/brand/logo.jpg" alt="" style={{width:40,height:40,borderRadius:'50%',objectFit:'cover'}}/>
+        <b className="serif" style={{fontSize:19}}>Classy Admin</b>
+        <span style={{marginLeft:'auto',fontSize:12,fontWeight:800,color:'#157347'}}>● DB connected</span></div>
       <h1 className="serif" style={{fontSize:34,textTransform:'capitalize'}}>{title}</h1>
-      <p style={{color:'var(--muted)',margin:'6px 0 24px'}}>Live website + Iris orders appear here instantly. Demo persistence in this browser — production connects to database.</p>
+      <p style={{color:'var(--muted)',margin:'6px 0 24px'}}>Live website + Iris orders appear here instantly. Every image upload goes to your Cloudflare R2. Use ☰ menu / search / pin for any feature.</p>
 
+      {upMsg&&<p style={{fontWeight:800,color:upMsg.startsWith('✓')?'#157347':'#8a6d1f',margin:'-12px 0 18px'}}>{upMsg}</p>}
       {tab==='dashboard'&&<>
+        <h3 className="serif" style={{fontSize:21,marginBottom:12}}>Important features — tap to open</h3>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:22}}>
+          {TABS.filter(t=>t[0]!=='dashboard').map(([k,Icon,l,d])=>(
+          <button key={k} onClick={()=>go(k)} style={{textAlign:'left',background:'#fff',border:'1px solid var(--line)',borderRadius:18,padding:16,cursor:'pointer',position:'relative'}}>
+            <Icon size={24} color="var(--gold)"/><div style={{fontWeight:900,margin:'10px 0 3px',fontSize:15}}>{l}</div>
+            <div style={{color:'var(--muted)',fontSize:12.5,lineHeight:1.5}}>{d}</div>
+            <span style={{display:'inline-flex',alignItems:'center',gap:4,marginTop:10,fontWeight:900,fontSize:12.5,color:'var(--gold)'}}>Open <ArrowRight size={14}/></span>
+            {pins.includes(k)&&<Pin size={14} color="var(--gold)" style={{position:'absolute',top:13,right:13}}/>}
+          </button>))}
+        </div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:14,marginBottom:20}}>
           {[[ShoppingBag,orders.length,'Total orders'],[Clock,orders.filter(o=>o.status.startsWith('Pending')).length,'Pending confirmation'],[TrendingUp,fmtTk(revenue||null),'Known revenue (priced)'],[Users,customers.length,'Customers'],[Boxes,prods.filter(p=>p.active!==false).length+' / '+prods.length,'Active products'],[PackageCheck,low.length,'Low-stock alerts'],[Users,leads.length,'Wholesale leads'],[Star,revs.length,'Reviews']].map(([Icon,n,l])=>(
             <div key={l} className="stat"><Icon color="var(--gold)" size={23}/><div className="serif" style={{fontSize:30,fontWeight:800,margin:'9px 0 2px'}}>{n}</div><div style={{color:'var(--muted)',fontWeight:700,fontSize:13}}>{l}</div></div>))}
@@ -86,7 +120,7 @@ export default function Admin(){
           <Card><H>Orders by status</H>{byStatus.map(([s,n])=><div key={s} style={{marginBottom:13}}><div style={{display:'flex',justifyContent:'space-between',fontSize:13.5,fontWeight:700,marginBottom:5}}><span>{s}</span><b>{n}</b></div><div style={{height:9,background:'var(--cream)',borderRadius:99}}><div style={{height:'100%',width:(orders.length?n/orders.length*100:0)+'%',background:'linear-gradient(90deg,var(--gold),var(--gold2))',borderRadius:99}}/></div></div>)}
             <H>Top collections (ordered)</H>{topCols.map(([c,n])=><div key={c} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><span>{c}</span><b>{n} pcs</b></div>)}</Card>
           <Card><H>Recent orders</H>{orders.slice(0,6).map(o=><div key={o.id} style={{display:'flex',gap:10,justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><span><b>{o.id}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{o.name} · {o.source||'Website'}</div></span><span style={{fontWeight:800,fontSize:12.5,textAlign:'right'}}>{o.status}</span></div>)}
-            <button className="btn btn-dark" style={{marginTop:16}} onClick={()=>setTab('orders')}>Manage orders</button></Card>
+            <button className="btn btn-dark" style={{marginTop:16}} onClick={()=>go('orders')}>Manage orders</button></Card>
           <Card><H>⚠ Low stock — reorder soon</H>{low.slice(0,7).map(p=><div key={p.id} style={{display:'flex',gap:12,alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--line)'}}><img src={p.img} alt="" style={{width:42,height:52,objectFit:'cover',objectPosition:'top',borderRadius:8}}/><span style={{flex:1,fontSize:14}}><b>{p.name}</b> <span style={{color:'var(--muted)'}}>({p.sku})</span></span><b style={{color:'#c0392b'}}>{stock[p.id]??p.stock} pcs</b></div>)}</Card>
         </div></>}
 
@@ -131,7 +165,9 @@ export default function Admin(){
           <input placeholder="SKU e.g. CSW-061" value={pf.sku} onChange={e=>setPf({...pf,sku:e.target.value})}/>
           <select value={pf.collection} onChange={e=>setPf({...pf,collection:e.target.value})}>{COLS.map(c=><option key={c}>{c}</option>)}</select>
           <input placeholder="Colour" value={pf.color} onChange={e=>setPf({...pf,color:e.target.value})}/>
-          <input placeholder="Image path /products/saree-50.jpg" value={pf.img} onChange={e=>setPf({...pf,img:e.target.value})}/>
+          <div style={{display:'grid',gap:8}}><input placeholder="Image URL (R2 upload fills this)" value={pf.img} onChange={e=>setPf({...pf,img:e.target.value})}/>
+          <label className="btn btn-line" style={{padding:'10px 14px',fontSize:13,cursor:'pointer',justifyContent:'center'}}><ImagePlus size={16}/> Upload photo → Cloudflare R2<input type="file" accept="image/*" style={{display:'none'}} onChange={async e=>{const u=await uploadImage(e.target.files?.[0],'classy-saree-world/products');if(u)setPf(f=>({...f,img:u}))}}/></label>
+          {pf.img&&<img src={pf.img} alt="" style={{width:74,height:92,objectFit:'cover',objectPosition:'top',borderRadius:10}}/>}</div>
           <input type="number" placeholder="Stock" value={pf.stock} onChange={e=>setPf({...pf,stock:Number(e.target.value)})}/>
           <input type="number" min="0" placeholder="Price ৳ (blank = Price on request)" value={pf.price||''} onChange={e=>setPf({...pf,price:e.target.value?Number(e.target.value):''})}/>
           <input placeholder="Badge (optional)" value={pf.badge} onChange={e=>setPf({...pf,badge:e.target.value})}/>
@@ -186,7 +222,7 @@ export default function Admin(){
         <label>Hero text<textarea rows={3} value={content.heroText} onChange={e=>saveContent({...content,heroText:e.target.value})} style={{width:'100%',padding:14,border:'1px solid var(--line)',borderRadius:14,fontFamily:'inherit'}}/></label>
         <label>Announcement<input value={content.announcement} onChange={e=>saveContent({...content,announcement:e.target.value})}/></label>
         <h4 className="serif" style={{fontSize:19,marginTop:10}}>Hero banners — image / text / order / active</h4>
-        <p style={{color:'var(--muted)',fontSize:13.5,lineHeight:1.6}}>Home banner slider ekhan thekei control hobe. Image upload ba path/URL, title, subtitle, link, order number, active on/off — sob save hoye live site-e jabe.</p>
+        <p style={{color:'var(--muted)',fontSize:13.5,lineHeight:1.6}}>Home banner slider ekhan thekei control hobe. Image upload Cloudflare R2-te jabe, title, subtitle, link, order number, active on/off — sob save hoye live site-e jabe.</p>
         {[...(content.banners||[])].sort((a,b)=>(a.order||0)-(b.order||0)).map(b=>{const upd=patch=>saveContent({...content,banners:(content.banners||[]).map(x=>x.id===b.id?{...x,...patch}:x)});return(
         <div key={b.id} style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14,opacity:b.active===false?.55:1}}>
           <img src={b.img} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'top',background:'var(--cream)'}}/>
@@ -200,7 +236,7 @@ export default function Admin(){
             <label>Image path / URL<input value={String(b.img||'').startsWith('data:')?'':(b.img||'')} placeholder="/products/saree-01.jpg or https://…" onChange={e=>upd({img:e.target.value})}/></label>
             <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
               <label style={{display:'inline-flex',gap:8,alignItems:'center',textTransform:'none',letterSpacing:0,fontSize:14}}><input type="checkbox" style={{width:'auto'}} checked={b.active!==false} onChange={e=>upd({active:e.target.checked})}/> Active</label>
-              <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}>Upload image<input type="file" accept="image/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,1200/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);upd({img:c.toDataURL('image/jpeg',.82)})};img.src=URL.createObjectURL(f)}}/></label>
+              <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}><ImagePlus size={15}/> Upload image → Cloudflare R2<input type="file" accept="image/*" style={{display:'none'}} onChange={async e=>{const u=await uploadImage(e.target.files?.[0],'classy-saree-world/banners');if(u)upd({img:u})}}/></label>
               <button className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5}} onClick={()=>saveContent({...content,banners:(content.banners||[]).filter(x=>x.id!==b.id)})}>Delete banner</button>
             </div>
           </div>
