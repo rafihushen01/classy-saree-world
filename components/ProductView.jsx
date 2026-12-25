@@ -10,7 +10,7 @@ const VIEWS=[{label:'Full drape',pos:'top center',scale:1},{label:'Border detail
 export default function ProductView({p,similar}){
   const {addCart,wish,toggleWish,setCartOpen}=useShop();
   const [view,setView]=useState(0);const [qty,setQty]=useState(1);const [zoom,setZoom]=useState(false);
-  const [openAcc,setOpenAcc]=useState(0);const [price,setPrice]=useState(p.price||null);const [inactive,setInactive]=useState([]);useEffect(()=>{try{const adm=JSON.parse(localStorage.getItem('csw-products')||'[]');setInactive(adm.filter(x=>x.active===false).map(x=>x.id));const a=(JSON.parse(localStorage.getItem('csw-products')||'[]')).find(x=>x.id===p.id);if(a)setPrice(a.price||null)}catch{}},[p.id]);const [copied,setCopied]=useState(false);
+  const [openAcc,setOpenAcc]=useState(0);const [price,setPrice]=useState(p.price||null);const [inactive,setInactive]=useState([]);useEffect(()=>{try{const adm=JSON.parse(localStorage.getItem('csw-products')||'[]');setInactive(adm.filter(x=>x.active===false).map(x=>x.id));const a=(JSON.parse(localStorage.getItem('csw-products')||'[]')).find(x=>x.id===p.id);if(a&&a.price!=null&&a.price!=='')setPrice(Number(a.price))}catch{}},[p.id]);const [copied,setCopied]=useState(false);
   const d=detail(p);const wished=wish.includes(p.id);
   const msg=`Assalamu alaikum! I want this saree:\n${p.name} (${p.sku})\nCollection: ${p.collection} · Colour: ${p.color}\nQuantity: ${qty}\nPlease tell me the price & delivery charge.`;
   const share=async()=>{try{await navigator.clipboard.writeText(window.location.href);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{}};

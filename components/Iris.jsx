@@ -11,8 +11,8 @@ const waLink=(t)=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 // Grounded answers only from catalog records; price/stock truth never invented.
 function answer(q,ctx={}){
   const s=q.toLowerCase();
-  try{const adm=JSON.parse(localStorage.getItem('csw-products')||'null');if(adm)products.forEach(p=>{const a=adm.find(x=>x.id===p.id);if(a){p.price=a.price||null;p.active=a.active!==false}})}catch{}
-  const ACT=products.filter(p=>p.active!==false);const byCol=(c)=>ACT.filter(p=>p.collection.toLowerCase().includes(c));
+  try{const adm=JSON.parse(localStorage.getItem('csw-products')||'null');if(adm)products.forEach(p=>{const a=adm.find(x=>x.id===p.id);if(a){p.price=(a.price==null||a.price==='')?p.price:Number(a.price);p.active=a.active!==false}})}catch{}
+  const ACT=products.filter(p=>p.active!==false);const byCol=(c)=>ACT.filter(p=>p.collection.toLowerCase().includes(c));const priced=ACT.filter(p=>p.price!=null&&p.price!=='');const within=(amt)=>priced.filter(p=>Number(p.price)<=amt).sort((a,b)=>Number(b.price)-Number(a.price));const closestAbove=(amt)=>priced.filter(p=>Number(p.price)>amt).sort((a,b)=>Number(a.price)-Number(b.price));
   const GUIDE='\n\nBolun to — kar jonno kinchen, ar occasion-ta ki? Shei onujayi perfect-ta sajiye dicchi 🌸';const R=(text,cards,chips)=>({text:text.includes('Bolun to')?text:text+GUIDE,cards:cards||[],chips:chips||['Best seller dekhao','Budget onujayi sajao','Wedding look chai','Wholesale catalogue dao']});
   const parseAmt=(t)=>{const m=t.match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hajar|হাজার|tk|taka|৳|bdt)?/);if(!m)return null;let v=parseFloat(m[1].replace(/,/g,''));if(m[2]==='k'||m[2]==='hajar'||m[2]==='হাজার')v*=1000;return v>=300?Math.round(v):null};
   const budgetAmt=parseAmt(s);
@@ -21,40 +21,35 @@ function answer(q,ctx={}){
   if(askedType){
     const amt0=parseAmt(s)||ctx.budget;
     let cards,tier;
-    if(amt0&&amt0<=1800){cards=[...byCol('budget').slice(0,6),...byCol('khaddi').slice(0,4)];tier=`${amt0.toLocaleString()}tk range-e Budget Party & Boutique Khaddi`}
-    else if(amt0&&amt0<=3500){cards=[...byCol('khaddi'),...byCol('boutique party').slice(0,4)];tier=`${amt0.toLocaleString()}tk range-e Boutique Khaddi & Boutique Party`}
-    else if(amt0){cards=[...byCol('boutique party'),...byCol('katan').slice(0,4)];tier=`${amt0.toLocaleString()}tk range-e Boutique Party & Katan Gadwal`}
-    else{cards=[...byCol('khaddi').slice(0,4),...byCol('boutique party').slice(0,4)];tier='amader Boutique Khaddi & Boutique Party'}
-    return R(`Dukkhito 🌸 ${askedType} saree ekhon amader running collection-e nei. Tobe ${tier} available ache — direct pics below 👇\n\nExact price WhatsApp-e confirm hobe, COD all over Bangladesh.`,cards.slice(0,10),['Budget onujayi sajao','Best seller dekhao','Order korbo kivabe?']);
+    if(amt0){const w=within(amt0);cards=w.length?w:closestAbove(amt0);tier=w.length?`apnar ${amt0.toLocaleString()}tk budget-er moddhe ei ${w.length}ta available type ache`:`${amt0.toLocaleString()}tk-te ekhon kichu nei, tobe shobcheye kachakachi price-e eigula ache`}
+    else{cards=[...byCol('khaddi').slice(0,4),...byCol('boutique party').slice(0,4)];tier='amader Boutique Khaddi & Boutique Party available ache'}
+    return R(`Dukkhito 🌸 ${askedType} saree ekhon amader running collection-e nei. Tobe ${tier} — price shoho direct pics below 👇\n\nCOD all over Bangladesh.`,cards.slice(0,12),['Budget onujayi sajao','Best seller dekhao','Order korbo kivabe?']);
   }
   const isBudget=/budget|cheap|kom dam|কম দাম|price range|er moddhe|এর মধ্যে|under|within/.test(s)||budgetAmt||(ctx.budget&&/pic|photo|dekhao|show|all|available|ছবি|দেখাও/.test(s));
   if(isBudget){
     const amt=budgetAmt||ctx.budget;
     let cards,tier;
-    if(!amt){cards=[...byCol('budget').slice(0,6),...byCol('boutique party').slice(0,4)];tier='apnar budget bollei ami exact range-e sajiye dibo'}
-    else if(amt<=1800){cards=[...byCol('budget'),...byCol('khaddi').slice(0,2)];tier=`${amt.toLocaleString()}tk range-e Budget Party collection best value`}
-    else if(amt<=3500){cards=[...byCol('budget').slice(0,6),...byCol('khaddi'),...byCol('boutique party').slice(0,3)];tier=`${amt.toLocaleString()}tk budget-e Budget + Khaddi + Boutique mix sajiye dilam`}
-    else if(amt<=6000){cards=[...byCol('boutique party'),...byCol('katan').slice(0,3),...byCol('wedding').slice(0,2)];tier=`${amt.toLocaleString()}tk budget-e premium Boutique Party & Katan Gadwal dekhun`}
-    else{cards=[...byCol('premium'),...byCol('wedding'),...byCol('katan').slice(0,3)];tier=`${amt.toLocaleString()}tk+ budget-e amader finest Premium Imported & Wedding collection`}
+    if(!amt){cards=[...byCol('budget').sort((a,b)=>a.price-b.price).slice(0,6),...byCol('boutique party').slice(0,4)];tier='apnar budget bollei ami exact price range-e sajiye dibo'}
+    else{const w=within(amt);if(w.length){cards=w;tier=`apnar ${amt.toLocaleString()}tk budget-er moddhe ${w.length}ta saree ache — price shoho sajiye dilam`}else{cards=closestAbove(amt);tier=`${amt.toLocaleString()}tk budget-e ekhon kichu nei, tobe shobcheye kachakachi price theke sajiye dilam`}}
     const next=amt?[`Aro ${amt.toLocaleString()}tk range-e dekhao`,'Ektu premium dekhao','Order korbo kivabe?','COD ache?']:['Budget Party dekhao','Premium collection dekhao','Wholesale catalogue dao'];
-    return R(`Apnar jonno sajiye dilam ✨ ${tier} — direct pics below 👇\n\nExact price WhatsApp-e confirm hobe (lot-wise change hoy), COD all over Bangladesh. Card-e tap = full detail, WhatsApp button = direct order.`,cards.slice(0,12),next);
+    return R(`Apnar jonno sajiye dilam ✨ ${tier} — direct pics below 👇\n\nProttek card-e price deya ache, COD all over Bangladesh. Card-e tap = full detail, Order button = direct order.`,cards.slice(0,12),next);
   }
   if(/wholesale|পাইকারি|bulk|resell|business/.test(s)) return R(`Yes! Classy Saree World is an authentic imported saree retailer AND wholesaler. 🤝\n\nFor wholesale rates & minimum quantity, message us on WhatsApp — we'll send the latest catalogue with trade prices. Tap the WhatsApp button below, or visit our Mirpur 10 showroom.`,byCol('budget').slice(0,4),['Wholesale catalogue WhatsApp-e dao','Best seller dekhao','Showroom kothay?']);
   if(/deliver|cod|cash|ডেলিভারি|ক্যাশ/.test(s)) return R(`We deliver all over Bangladesh with Cash on Delivery — pay only when the saree reaches your hand. 🚚\n\nOrder here, on WhatsApp (${WA}), or visit the Mirpur 10 showroom.`);
   if(/showroom|address|location|mirpur|ঠিকানা|শোরুম|কোথায়/.test(s)) return R(`Our showroom: Mirpur 10 Metro Station, Metro Pillar No. 242, BFC Restaurant Building, Lift 12, Dhaka. 📍\n\nMobile: 01726245057 · WhatsApp: +${WA}`);
-  if(/katan|gadwal/.test(s)) return R(`Our Katan Gadwal collection — direct pics 👇 Exact price WhatsApp-e confirm hobe, COD available.`,byCol('katan'),['Best seller dekhao','Wedding saree dekhao','Order korbo kivabe?']);
-  if(/khaddi/.test(s)) return R(`Boutique Khaddi — soft, premium, festive 🌸 Direct pics 👇 Exact price WhatsApp-e confirm hobe.`,byCol('khaddi'),['Budget onujayi sajao','Katan Gadwal dekhao','Cash on delivery ache?']);
-  if(/wedding|bridal|বিয়ে|festive|eid|ঈদ/.test(s)) return R(`Wedding & festive looks 👑 Direct pics 👇 Exact price WhatsApp-e confirm hobe, COD available.`,byCol('wedding'),['Party saree dekhao','Best seller dekhao','Order korbo kivabe?']);
-  if(/party/.test(s)) return R(`Premium Boutique Party sarees — our signature ✨ Direct pics 👇 Budget party-o niche ache, exact price WhatsApp-e confirm hobe.`,[...byCol('boutique party'),...byCol('budget').slice(0,4)],['Budget onujayi sajao','Wedding saree dekhao','Order korbo kivabe?']);
+  if(/katan|gadwal/.test(s)) return R(`Our Katan Gadwal collection — direct pics 👇 Price card-ei deya ache, COD available.`,byCol('katan'),['Best seller dekhao','Wedding saree dekhao','Order korbo kivabe?']);
+  if(/khaddi/.test(s)) return R(`Boutique Khaddi — soft, premium, festive 🌸 Direct pics 👇 Price card-ei deya ache.`,byCol('khaddi'),['Budget onujayi sajao','Katan Gadwal dekhao','Cash on delivery ache?']);
+  if(/wedding|bridal|বিয়ে|festive|eid|ঈদ/.test(s)) return R(`Wedding & festive looks 👑 Direct pics 👇 Price card-ei deya ache, COD available.`,byCol('wedding'),['Party saree dekhao','Best seller dekhao','Order korbo kivabe?']);
+  if(/party/.test(s)) return R(`Premium Boutique Party sarees — our signature ✨ Direct pics 👇 Budget party-o niche ache, price card-ei deya ache.`,[...byCol('boutique party'),...byCol('budget').slice(0,4)],['Budget onujayi sajao','Wedding saree dekhao','Order korbo kivabe?']);
   if(/exchange|return|refund|change/.test(s)) return R(`If a saree doesn't feel right, talk to us — a recent customer shared that we happily exchanged her saree. That's the Classy promise. 💛 Message us on WhatsApp with your order details.`);
   if(/price|dam|দাম|কত|taka|cost|pic|photo|dekhao|show|ছবি|দেখাও|saree|শাড়ি/.test(s)){
     const hits=ACT.filter(p=>(p.name+' '+p.collection+' '+p.color+' '+p.sku).toLowerCase().split(/[\s&]+/).some(w=>w.length>3&&s.includes(w)));
     const cards=hits.length?hits.slice(0,10):[...byCol('budget'),...byCol('boutique party').slice(0,4)];
-    return R(`Direct product pics 👇 Card-e tap korlei full detail. Exact price WhatsApp-e confirm hobe (lot-wise change hoy) — COD all over Bangladesh.`,cards,['Aro saree dekhao','Budget onujayi sajao','Order korbo kivabe?','Wholesale price?']);
+    return R(`Direct product pics 👇 Card-e tap korlei full detail. Price card-ei deya ache — COD all over Bangladesh.`,cards,['Aro saree dekhao','Budget onujayi sajao','Order korbo kivabe?','Wholesale price?']);
   }
   if(/hello|hi|assalamu|হ্যালো|hey/.test(s)) return R(`Assalamu alaikum, Mam. 🌸 I'm Iris. ${ACT.length} running imported sarees — party, katan, khaddi, budget & wedding. Budget ba style bolun, direct pic dekhacchi 👇`,byCol('boutique party').slice(0,4));
   if(/order|buy|kinbo|কিনবো/.test(s)) return R(`Ordering easy: card-e tap → detail page, ba WhatsApp button-e direct order. Price confirm WhatsApp-e, pay cash on delivery 🚚`,byCol('budget').slice(0,4));
-  if(/who are you|tumi ke|আপনি কে|your name|tomar naam|iris ke/.test(s)) return R(`Assalamu alaikum, Mam. 🌸 Ami Iris — Classy Saree World-er AI Agent. Ami apnake budget, occasion ar pochondo onujayi perfect saree khuje dite pari, wholesale/COD/showroom niyeo guide kori. Manusher motoi bujhe answer dei, tobe price-er final confirmation amader team WhatsApp-e kore.`,byCol('boutique party').slice(0,4),['Best seller dekhao','Budget onujayi sajao','Wedding look chai']);
+  if(/who are you|tumi ke|আপনি কে|your name|tomar naam|iris ke/.test(s)) return R(`Assalamu alaikum, Mam. 🌸 Ami Iris — Classy Saree World-er AI Agent. Ami apnake budget, occasion ar pochondo onujayi perfect saree khuje dite pari, wholesale/COD/showroom niyeo guide kori. Manusher motoi bujhe answer dei, price card-ei dekhte parben, order-o ami kore dite pari.`,byCol('boutique party').slice(0,4),['Best seller dekhao','Budget onujayi sajao','Wedding look chai']);
   if(/how are you|kemon acho|কেমন আছো/.test(s)) return R(`Alhamdulillah, Mam, ami bhalo achi 🌸 Apni kemon achen? Ajke ki nijer jonno saree khujchen, naki karo jonno gift?`,byCol('boutique party').slice(0,4));
   if(/thank|dhonnobad|ধন্যবাদ|shukriya/.test(s)) return R(`Apnakeo onek dhonnobad, Mam 💛 Classy Saree World-er upor astha rakhar jonno. Aro kichu dekhte chaile bolun, ami sajiye dicchi.`,byCol('budget').slice(0,4));
   if(/what.*(saree|fabric)|saree.*(ki|what)|history|tradition|সংস্কৃতি/.test(s)) return R(`Saree holo amader oitihyer shobcheye sundor porichoy, Mam 🌸 Ekta unstitched lomba kapor, kintu drape-er bhongitei prottek narir alada soundorjo fute othe. Classy-te amra imported boutique, katan gadwal ar khaddi collection rakhi — prottek occasion-er jonno alada.`,byCol('katan').slice(0,4),['Katan Gadwal dekhao','Wedding look chai','Budget onujayi sajao']);
@@ -64,7 +59,7 @@ const CHIPS=['Best seller dekhao','Budget onujayi sajao','Wedding look chai','Wh
 const bnNum=(t)=>String(t).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const ORD={first:1,prothom:1,'1st':1,second:2,ditiyo:2,'2nd':2,third:3,tritiyo:3,'3rd':3,fourth:4,'4th':4,fifth:5,'5th':5,sixth:6,'6th':6,seventh:7,'7th':7,eighth:8,'8th':8,ninth:9,'9th':9,tenth:10,'10th':10};
 const COLORS={lal:'Crimson Red',red:'Crimson Red',kalo:'Black',black:'Black',nil:'Royal Blue',blue:'Sky Blue',sobuj:'Emerald Green',green:'Emerald Green',holud:'Golden Yellow',yellow:'Golden Yellow',golapi:'Pink',pink:'Pink',beguni:'Royal Purple',purple:'Royal Purple',komola:'Amber Orange',orange:'Amber Orange',teal:'Teal'};
-function liveProducts(){try{const adm=JSON.parse(localStorage.getItem('csw-products')||'null');if(adm)return adm}catch{}return products}
+function liveProducts(){try{const adm=JSON.parse(localStorage.getItem('csw-products')||'null');if(adm)return adm.map(a=>{const seed=products.find(x=>x.id===a.id);return{...seed,...a,price:(a.price==null||a.price==='')?(seed?seed.price:null):Number(a.price)}})}catch{}return products}
 function parseOrderItems(raw,lastCards){
   const s=bnNum(raw.toLowerCase());const ACT=liveProducts().filter(p=>p.active!==false);
   const pool=lastCards&&lastCards.length?lastCards:ACT;
