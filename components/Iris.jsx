@@ -19,7 +19,7 @@ const areaLabel=(lang,a)=>a==='Inside Dhaka'?tr(lang,'Inside Dhaka','ঢাক�
 // Input parsing below still accepts English, Bangla script and Roman Bangla.
 function answer(q,ctx={},lang=getLang()){
   const T=(en,bn)=>tr(lang,en,bn);
-  const s=q.toLowerCase();
+  const s=String(q).toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
   try{const adm=JSON.parse(localStorage.getItem('csw-products')||'null');if(adm)products.forEach(p=>{const a=adm.find(x=>x.id===p.id);if(a){p.price=(a.price==null||a.price==='')?p.price:Number(a.price);p.active=a.active!==false}})}catch{}
   const ACT=products.filter(p=>p.active!==false);const byCol=(c)=>ACT.filter(p=>p.collection.toLowerCase().includes(c));const priced=ACT.filter(p=>p.price!=null&&p.price!=='');const within=(amt)=>priced.filter(p=>Number(p.price)<=amt).sort((a,b)=>Number(b.price)-Number(a.price));const closestAbove=(amt)=>priced.filter(p=>Number(p.price)>amt).sort((a,b)=>Number(a.price)-Number(b.price));
   const GUIDE=T('\n\nTell me — who is it for, and what is the occasion? I will suggest the perfect one. 🌸','\n\nবলুন তো — কার জন্য কিনছেন, আর অনুষ্ঠানটি কী? সেই অনুযায়ী সেরাটি সাজিয়ে দিচ্ছি। 🌸');
@@ -46,7 +46,7 @@ function answer(q,ctx={},lang=getLang()){
     const amt=budgetAmt||ctx.budget;
     let cards,tier;
     if(!amt){cards=[...byCol('budget').sort((a,b)=>a.price-b.price).slice(0,6),...byCol('boutique party').slice(0,4)];tier=T('tell me your budget and I will arrange the exact price range','আপনার বাজেট বললেই আমি ঠিক দামের মধ্যে সাজিয়ে দেব')}
-    else{const w=within(amt);if(w.length){cards=w;tier=T(`within your ৳${amt.toLocaleString()} budget there are ${w.length} sarees — arranged with prices`,`আপনার ৳${amt.toLocaleString()} বাজেটের মধ্যে ${w.length}টি শাড়ি আছে — দামসহ সাজিয়ে দিলাম`)}else{cards=closestAbove(amt);tier=T(`nothing is available within ৳${amt.toLocaleString()} right now, so I arranged from the closest price`,`৳${amt.toLocaleString()} বাজেটে এখন কিছু নেই, তাই সবচেয়ে কাছাকাছি দাম থেকে সাজিয়ে দিলাম`)}}
+    else{const w=within(amt);if(w.length){const party=/party|পার্টি/.test(s)?w.filter(x=>/party/i.test(x.collection)):[];cards=party.length>=4?[...party,...w.filter(x=>!party.includes(x))]:w;tier=T(`within your ৳${amt.toLocaleString()} budget there are ${w.length} sarees — arranged with prices`,`আপনার ৳${amt.toLocaleString()} বাজেটের মধ্যে ${w.length}টি শাড়ি আছে — দামসহ সাজিয়ে দিলাম`)}else{cards=closestAbove(amt);tier=T(`nothing is available within ৳${amt.toLocaleString()} right now, so I arranged from the closest price`,`৳${amt.toLocaleString()} বাজেটে এখন কিছু নেই, তাই সবচেয়ে কাছাকাছি দাম থেকে সাজিয়ে দিলাম`)}}
     const next=amt?T([`Show more around ৳${amt.toLocaleString()}`,'Show something premium','How do I order?','Is Cash on Delivery available?'],[`আরও ৳${amt.toLocaleString()} দামের মধ্যে দেখাও`,'একটু প্রিমিয়াম দেখাও','অর্ডার কীভাবে করব?','ক্যাশ অন ডেলিভারি আছে?'])
                   :T(['Show Budget Party','Show premium collection','Send wholesale catalogue'],['বাজেট পার্টি দেখাও','প্রিমিয়াম সংগ্রহ দেখাও','পাইকারি ক্যাটালগ দিন']);
     return R(T(`Arranged for you ✨ ${tier} — pictures below 👇\n\nEvery card shows the price. Cash on Delivery all over Bangladesh. Tap a card for full details, or the Order button to order directly.`,
@@ -262,7 +262,7 @@ export default function Iris(){
       if(blob.size<800){notifyOnce('too-short',T(`Mam, that voice message was very short 🌸 Tap the mic and speak a little longer.`,`ম্যাম, কণ্ঠবার্তাটি খুব ছোট শুনলাম 🌸 মাইকে চাপ দিয়ে একটু লম্বা করে বলুন।`));return}
       setTranscribing(true);
       try{
-        const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':m.mime,'x-iris-lang':lang},body:blob});
+        const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':m.mime,'x-iris-lang':'bn'},body:blob});
         const d=await r.json().catch(()=>({}));
         if(r.ok&&d.text&&d.text.trim()){setTranscribing(false);send(d.text.trim());return}
         throw new Error(d.error||'transcribe failed');
@@ -277,7 +277,7 @@ export default function Iris(){
     // Never use SpeechRecognition on iOS — it loops permission errors there.
     if(isIOS()||!(window.SpeechRecognition||window.webkitSpeechRecognition)){startMediaRec();return}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    const r=new SR();recRef.current=r;r.lang=voiceLang;r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    const r=new SR();recRef.current=r;r.lang='bn-BD';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
     let hadError=false;
     r.onresult=(e)=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalRef.current=(finalRef.current+' '+t).trim();else interim+=t}setTranscript((finalRef.current+' '+interim).trim())};
     r.onerror=(e)=>{

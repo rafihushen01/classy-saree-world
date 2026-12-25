@@ -22,7 +22,8 @@ async function whisper(url, key, model, buf, mime, lang) {
   form.append('file', new Blob([buf], { type: mime }), `voice.${extFor(mime)}`);
   form.append('model', model);
   if (lang) form.append('language', lang);
-  form.append('prompt', 'Classy Saree World, saree, katan gadwal, khaddi, boutique party, budget, taka, order, COD, wholesale, Mirpur.');
+  form.append('prompt', 'ক্লাসি শাড়ি ওয়ার্ল্ড। ৪০০০ টাকার মধ্যে সেরা পার্টি শাড়ি স্ত্রীর জন্য। শাড়ি, কাতান গাদোয়াল, খাদ্দি, বুটিক পার্টি, বাজেট, টাকা, অর্ডার, ক্যাশ অন ডেলিভারি, পাইকারি, মিরপুর।');
+  form.append('temperature', '0');
   const r = await fetch(url, {
     method: 'POST',
     headers: { authorization: `Bearer ${key}` },
@@ -42,7 +43,9 @@ export async function POST(req) {
     const buf = Buffer.from(await req.arrayBuffer());
     if (!buf.length) return J({ error: 'empty_audio' }, 400);
     if (buf.length > MAX_BYTES) return J({ error: 'audio_too_large' }, 413);
-    const lang = (req.headers.get('x-iris-lang') || 'bn').slice(0, 2).toLowerCase();
+    // Customers speak Bangla even when the site UI is English — always hint bn
+    // so Whisper returns Bangla script instead of garbled English.
+    const lang = 'bn';
 
     let text = null;
     if (process.env.GROQ_API_KEY) {
@@ -55,7 +58,7 @@ export async function POST(req) {
       // No key on this project yet — reuse the live Iris voice service (Groq Whisper).
       const r = await fetch(IRIS_VOICE_URL, {
         method: 'POST',
-        headers: { 'content-type': mime },
+        headers: { 'content-type': mime, 'x-iris-lang': 'bn' },
         body: buf,
         signal: AbortSignal.timeout(45000),
       });
