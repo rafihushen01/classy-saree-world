@@ -4,7 +4,8 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,Package} from 'lucide-react';
 import {wa,COLLECTIONS} from '../lib/catalog';
-import Iris from './Iris';
+import dynamic from 'next/dynamic';
+const Iris=dynamic(()=>import('./Iris'),{ssr:false});
 import {createOrder,getSettings} from '../lib/csw-store';
 import {useLang,tr,colName,setLang} from '../lib/lang';
 
@@ -23,7 +24,7 @@ export function ProductCard({p}){
   const {wish,toggleWish}=useShop();const lang=useLang();
   return(<article className="pcard">
     <Link href={`/product/${p.id}`} aria-label={`${prodName(lang,p)} ${p.sku}`}>
-      <div className="ph"><img src={p.img} alt={`${prodName(lang,p)} — ${colorName(lang,p.color)} (${p.sku})`} loading="lazy"/>
+      <div className="ph"><img src={p.img} alt={`${prodName(lang,p)} — ${colorName(lang,p.color)} (${p.sku})`} loading="lazy" decoding="async"/>
         {p.badge&&<span className="badge">{badgeName(lang,p.badge)}</span>}
         <span className="quick">{tr(lang,'View Details','বিস্তারিত দেখুন')}</span></div>
     </Link>
@@ -73,11 +74,6 @@ export default function Chrome({children}){
       <Link href="/#wholesale">{tr(lang,'Wholesale','পাইকারি')}</Link><a href="/wishlist">{tr(lang,'Wishlist','পছন্দ')}</a><a href="/orders">{tr(lang,'My Orders','আমার অর্ডার')}</a><a href="/track">{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
-      <span role="group" aria-label={tr(lang,'Language','ভাষা')} style={{display:'inline-flex',flex:'none',alignItems:'center',border:'1px solid var(--line)',borderRadius:999,overflow:'hidden',fontSize:12,fontWeight:800,lineHeight:1}}>
-        <button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')} style={{padding:'7px 9px',background:lang==='en'?'var(--black)':'transparent',color:lang==='en'?'#fff':'inherit'}}>EN</button>
-        <span aria-hidden="true" style={{opacity:.4}}>|</span>
-        <button type="button" aria-pressed={lang==='bn'} onClick={()=>setLang('bn')} style={{padding:'7px 9px',background:lang==='bn'?'var(--black)':'transparent',color:lang==='bn'?'#fff':'inherit'}}>বাংলা</button>
-      </span>
       <Link className="iconbtn searchbtn" href="/#shop" aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}><Search size={18}/></Link>
       <a className="iconbtn" href="/wishlist" aria-label={tr(lang,'Wishlist','পছন্দের তালিকা')} style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
       <a className="iconbtn" href="/orders" aria-label={tr(lang,'My Orders','আমার অর্ডার')} title={tr(lang,'My Orders','আমার অর্ডার')}><Package size={19} strokeWidth={2.1}/></a>
@@ -103,7 +99,7 @@ export default function Chrome({children}){
         <a href="https://www.facebook.com/Classysareeworld" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800,display:'inline-block',marginTop:10}}>{tr(lang,'Facebook · 190K followers →','ফেসবুক · ১৯০ হাজার অনুসারী →')}</a></div>
     </div>
     <div className="wrap" style={{borderTop:'1px solid #33291a',marginTop:40,paddingTop:20,fontSize:13,opacity:.6,display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:10}}>
-      <span>© {new Date().getFullYear()} Classy Saree World · {tr(lang,'Sister concern of Classy Fashion','ক্লাসি ফ্যাশনের সহযোগী প্রতিষ্ঠান')}</span><span>{tr(lang,'Cash on Delivery · Nationwide','সারা দেশে ক্যাশ অন ডেলিভারি')}</span><span>{tr(lang,'Design and Developed by','ডিজাইন ও তৈরি')} <a href="https://devrafikhan01.vercel.app" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800}}>Mohammad Rafi Khan</a></span></div>
+      <span>© {new Date().getFullYear()} Classy Saree World · {tr(lang,'Sister concern of Classy Fashion','ক্লাসি ফ্যাশনের সহযোগী প্রতিষ্ঠান')}</span><span>{tr(lang,'Cash on Delivery · Nationwide','সারা দেশে ক্যাশ অন ডেলিভারি')}</span><span role="group" aria-label={tr(lang,'Language','ভাষা')} style={{display:'inline-flex',alignItems:'center',gap:8,opacity:1}}><span style={{fontWeight:800,letterSpacing:'.1em',textTransform:'uppercase',fontSize:11}}>{tr(lang,'Language','ভাষা')}</span><span style={{display:'inline-flex',border:'1px solid #57451c',borderRadius:999,overflow:'hidden',fontWeight:800}}><button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')} style={{padding:'7px 12px',background:lang==='en'?'var(--gold2)':'transparent',color:lang==='en'?'#171310':'#fff'}}>EN</button><button type="button" aria-pressed={lang==='bn'} onClick={()=>setLang('bn')} style={{padding:'7px 12px',background:lang==='bn'?'var(--gold2)':'transparent',color:lang==='bn'?'#171310':'#fff'}}>বাংলা</button></span></span><span>{tr(lang,'Design and Developed by','ডিজাইন ও তৈরি')} <a href="https://devrafikhan01.vercel.app" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800}}>Mohammad Rafi Khan</a></span></div>
   </footer>
 
   {!isPdp&&<nav className="mobilenav">

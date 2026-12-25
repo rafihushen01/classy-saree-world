@@ -1,2 +1,2 @@
 /** @type {import('next').NextConfig} */
-module.exports={images:{unoptimized:true}};
+module.exports={compress:true,poweredByHeader:false,images:{unoptimized:true},experimental:{optimizePackageImports:['lucide-react']}};

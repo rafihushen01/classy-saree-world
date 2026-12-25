@@ -1,9 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#171310;--black:#100d0a;--gold:#a9852c;--gold2:#d9b45b;--ivory:#faf7f0;--cream:#f1e9d8;--maroon:#6e1423;--muted:#776c5c;--line:#e4dac6;--green:#178a4c}
 html{scroll-behavior:smooth}
-body{font-family:'Manrope',system-ui,sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,h3,.serif{font-family:'Playfair Display',Georgia,serif;font-weight:600}
+body{font-family:var(--font-sans),system-ui,sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:var(--font-serif),Georgia,serif;font-weight:600}
 a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
 img{display:block;max-width:100%}
 .wrap{max-width:1320px;margin:0 auto;padding:0 24px}
@@ -180,3 +179,7 @@ footer a{position:relative;z-index:1}
 .btn{transition:transform .25s cubic-bezier(.22,1,.36,1),background .25s,color .25s}
 .btn:hover{transform:translateY(-2px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* every-device guard */
+img,video{max-width:100%}.headrow{min-width:0}.headacts{flex:none}
+@media(max-width:360px){.brandname{font-size:12.5px!important}.headacts .iconbtn{width:32px;height:32px}.headrow{gap:6px;padding:8px 10px}.announce{letter-spacing:.06em}}
