@@ -5,6 +5,7 @@ import {usePathname} from 'next/navigation';
 import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,Package,CircleUserRound,LayoutDashboard,LogOut} from 'lucide-react';
 import {wa,COLLECTIONS} from '../lib/catalog';
 import dynamic from 'next/dynamic';
+import toast,{Toaster} from 'react-hot-toast';
 const Iris=dynamic(()=>import('./Iris'),{ssr:false});
 import {createOrder,getSettings} from '../lib/csw-store';
 import {useLang,tr,colName,setLang} from '../lib/lang';
@@ -54,7 +55,7 @@ export default function Chrome({children}){
   const submitAuth=async e=>{e.preventDefault();setAuthBusy(true);setAuthErr('');
     try{const d=await authRequest(authMode==='signup'?'/api/auth/signup':'/api/auth/login',authForm);setSession(getSession());setAuthOpen(false);setProfileOpen(true);
       if(d.user?.role==='admin')window.location.href='/admin';}
-    catch(err){setAuthErr(err.message)}setAuthBusy(false)};
+    catch(err){setAuthErr(err.message);toast.error(err.message)}setAuthBusy(false)};
   useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem('csw-cart')||'[]'));setWish(JSON.parse(localStorage.getItem('csw-wish')||'[]'))}catch{}setReady(true)},[]);
   useEffect(()=>{if(ready)localStorage.setItem('csw-cart',JSON.stringify(cart))},[cart,ready]);
   useEffect(()=>{if(ready)localStorage.setItem('csw-wish',JSON.stringify(wish))},[wish,ready]);
@@ -63,13 +64,13 @@ export default function Chrome({children}){
   const count=cart.reduce((a,c)=>a+c.qty,0);
   const placeOrder=(e)=>{e.preventDefault();
     const order=createOrder({...form,items:cart,source:'Website'});
-    setPlaced(order);setCart([]);setCheckout(false);setCartOpen(false);setTimeout(()=>{window.location.href=`/invoice/${order.id}?new=1`},1800);};
+    setPlaced(order);toast.success(tr(lang,'Order placed successfully','অর্ডার সফলভাবে দেওয়া হয়েছে'));setCart([]);setCheckout(false);setCartOpen(false);setTimeout(()=>{window.location.href=`/invoice/${order.id}?new=1`},1800);};
 
-  if(isAdmin)return <ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}>{children}</ShopCtx.Provider>;
+  if(isAdmin)return <ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}><Toaster position="top-center" toastOptions={{style:{borderRadius:14,fontWeight:700}}}/>{children}</ShopCtx.Provider>;
 
   const care=[['Track your order','অর্ডার ট্র্যাক করুন','/track'],['My Orders','আমার অর্ডার','/orders'],['My Wishlist','পছন্দের তালিকা','/wishlist'],['Cash on Delivery','ক্যাশ অন ডেলিভারি','/#shop'],['Wholesale enquiry','পাইকারি অনুসন্ধান','/#wholesale'],['Customer reviews','ক্রেতাদের রিভিউ','/#reviews'],['Showroom & directions','শোরুম ও দিকনির্দেশনা','/#showroom'],['Watch our videos','ভিডিও দেখুন','/#videos']];
 
-  return(<ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}>
+  return(<ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}><Toaster position="top-center" toastOptions={{style:{borderRadius:14,fontWeight:700}}}/>
   <div className="announce">{tr(lang,'Cash on Delivery all over Bangladesh · Retail & Wholesale · Mirpur 10 Showroom','সারা দেশে ক্যাশ অন ডেলিভারি · খুচরা ও পাইকারি · মিরপুর ১০ শোরুম')}</div>
   <header className="sitehead"><div className="headrow">
     <Link href="/" style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}>

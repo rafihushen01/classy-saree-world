@@ -5,6 +5,7 @@ import productsData from '../../data/products.json';
 import {getProducts,getReviews,getContent,getSettings,getCoupons,getUsers,getLeads,getOrders,saveOrders,orderTotals,fmtTk,save,STATUSES,DEFAULT_REVIEWS,DEFAULT_CONTENT,DEFAULT_SETTINGS,DEFAULT_COUPONS,DEFAULT_USERS} from '../../lib/csw-store';
 import {useLang,tr,statusName,colName} from '../../lib/lang';
 import {getSession,saveSession,signOut} from '../../lib/auth';
+import toast from 'react-hot-toast';
 
 const ADMIN_EMAIL='admin@classysareeworld.com';
 const ADMIN_PASS='Classy@2026';
@@ -25,13 +26,14 @@ export default function Admin(){
   const [rf,setRf]=useState({id:null,name:'',area:'',text:'',real:false});
   const [cf,setCf]=useState({id:null,code:'',type:'percent',value:10,active:true,note:''});
   const [uf,setUf]=useState({id:null,name:'',email:'',role:'Order Manager',active:true});
-  const saveProds=v=>{setProds(v);save('csw-products',v)};
-  const saveRevs=v=>{setRevs(v);save('csw-reviews',v)};
-  const saveContent=v=>{setContent(v);save('csw-content',v)};
-  const saveSettings=v=>{setSettings(v);save('csw-settings',v)};
-  const saveCoupons=v=>{setCoupons(v);save('csw-coupons',v)};
-  const saveUsers=v=>{setUsers(v);save('csw-users',v)};
-  const saveAllOrders=v=>{setOrders(v);saveOrders(v)};
+  const notifySave=async(p)=>{try{await p;toast.success(tr(lang,'Saved successfully','সফলভাবে সংরক্ষিত হয়েছে'),{id:'admin-save'})}catch(e){toast.error(e.message||tr(lang,'Save failed','সংরক্ষণ ব্যর্থ'),{id:'admin-save'})}};
+  const saveProds=v=>{setProds(v);notifySave(save('csw-products',v))};
+  const saveRevs=v=>{setRevs(v);notifySave(save('csw-reviews',v))};
+  const saveContent=v=>{setContent(v);notifySave(save('csw-content',v))};
+  const saveSettings=v=>{setSettings(v);notifySave(save('csw-settings',v))};
+  const saveCoupons=v=>{setCoupons(v);notifySave(save('csw-coupons',v))};
+  const saveUsers=v=>{setUsers(v);notifySave(save('csw-users',v))};
+  const saveAllOrders=v=>{setOrders(v);notifySave(saveOrders(v))};
   useEffect(()=>{setAuth(getSession()?.role==='admin');
     try{setOrders(getOrders());setLeads(getLeads());setProds(getProducts());setRevs(getReviews());setContent(getContent());setSettings(getSettings());setCoupons(getCoupons());setUsers(getUsers());
       const s=JSON.parse(localStorage.getItem('csw-stock')||'null');if(s)setStock(s);const pn=JSON.parse(localStorage.getItem('csw-admin-pins')||'null');if(Array.isArray(pn))setPins(pn);const h=location.hash.replace('#','');if(h)setTab(h)}catch{}},[]);
@@ -56,8 +58,8 @@ export default function Admin(){
     try{const fd=new FormData();fd.append('file',file);fd.append('folder',folder||'classy-saree-world');
       const t=localStorage.getItem('csw-token');
       const r=await fetch('/api/upload',{method:'POST',headers:t?{authorization:'Bearer '+t}:{},body:fd});
-      const d=await r.json();if(r.ok&&d.url){setUpMsg(tr(lang,'✓ Saved','✓ সংরক্ষিত হয়েছে'));return d.url}
-      throw new Error(d.error||tr(lang,'upload failed','আপলোড ব্যর্থ'))}catch(e){setUpMsg(tr(lang,'Upload failed: ','আপলোড ব্যর্থ: ')+e.message);return null}};
+      const d=await r.json();if(r.ok&&d.url){setUpMsg('');toast.success(tr(lang,'Uploaded successfully','সফলভাবে আপলোড হয়েছে'));return d.url}
+      throw new Error(d.error||tr(lang,'upload failed','আপলোড ব্যর্থ'))}catch(e){setUpMsg('');toast.error(tr(lang,'Upload failed: ','আপলোড ব্যর্থ: ')+e.message);return null}};
   if(!auth)return(<main style={{minHeight:'100dvh',background:'var(--black)',display:'grid',placeItems:'center',padding:20}}>
     <form onSubmit={login} style={{background:'#fff',borderRadius:26,padding:38,width:'min(420px,100%)',boxShadow:'0 30px 70px rgba(0,0,0,.5)'}}>
       <img src="/brand/logo.jpg" alt="Classy Saree World" style={{width:88,height:88,borderRadius:'50%',objectFit:'cover',margin:'0 auto',border:'3px solid var(--gold)'}}/>
@@ -250,7 +252,7 @@ export default function Admin(){
         <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button className="btn btn-line" onClick={()=>setBannerDraft([...(bannerDraft||content.banners||[]),{id:'b'+Date.now(),img:'/products/saree-01.jpg',title:'New banner',subtitle:'',link:'#shop',order:(bannerDraft||content.banners||[]).length+1,active:true}])}>+ Add banner</button>
         <button className="btn btn-gold" disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let banners=[...(bannerDraft||content.banners||[])];
           for(const b of banners){if(bannerFiles[b.id]){const u=await uploadImage(bannerFiles[b.id],'classy-saree-world/banners');if(!u){setSaving(false);return}b.img=u}}
-          saveContent({...content,banners});setBannerDraft(null);setBannerFiles({});setBannerPreviews({});setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save banners','ব্যানার সংরক্ষণ করুন')}</button></div>
+          await saveContent({...content,banners});setBannerDraft(null);setBannerFiles({});setBannerPreviews({});setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save banners','ব্যানার সংরক্ষণ করুন')}</button></div>
         <h4 className="serif" style={{fontSize:19,marginTop:10}}>{tr(lang,'Festive banner — image / text','উৎসবের ব্যানার — ছবি / লেখা')}</h4>
         {(()=>{const v=edDraft||content.editorial||{};const upd=patch=>setEdDraft({...v,...patch});return(
         <div style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14}}>
@@ -270,7 +272,7 @@ export default function Admin(){
               <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}><ImagePlus size={15}/> {tr(lang,'Choose image','ছবি বেছে নিন')}<input type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setEdDraft(v);setEdFile(f);setEdPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
               <button className="btn btn-gold" style={{padding:'9px 16px',fontSize:12.5}} disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let editorial={...v};
                 if(edFile){const u=await uploadImage(edFile,'classy-saree-world/banners');if(!u){setSaving(false);return}editorial.img=u}
-                saveContent({...content,editorial});setEdDraft(null);setEdFile(null);setEdPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save festive banner','উৎসবের ব্যানার সংরক্ষণ করুন')}</button>
+                await saveContent({...content,editorial});setEdDraft(null);setEdFile(null);setEdPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save festive banner','উৎসবের ব্যানার সংরক্ষণ করুন')}</button>
             </div>
           </div>
         </div>)})()}
@@ -295,7 +297,7 @@ export default function Admin(){
               <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}><ImagePlus size={15}/> {tr(lang,'Choose image','ছবি বেছে নিন')}<input type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setVisitDraft(v);setVisitFile(f);setVisitPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
               <button className="btn btn-gold" style={{padding:'9px 16px',fontSize:12.5}} disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let visit={...v};
                 if(visitFile){const u=await uploadImage(visitFile,'classy-saree-world/visit');if(!u){setSaving(false);return}visit.img=u}
-                saveContent({...content,visit});setVisitDraft(null);setVisitFile(null);setVisitPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save Visit Us','আসুন সংরক্ষণ করুন')}</button>
+                await saveContent({...content,visit});setVisitDraft(null);setVisitFile(null);setVisitPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save Visit Us','আসুন সংরক্ষণ করুন')}</button>
             </div>
           </div>
         </div>)})()}
