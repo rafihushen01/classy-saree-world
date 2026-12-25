@@ -67,7 +67,7 @@ export async function GET(req,{params}){
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex');
 const hmac=(k,m)=>crypto.createHmac('sha256',k).update(m).digest();
 async function uploadR2(req){
-  if(!authed(req))return J({error:'unauthorized — admin login token lagbe'},401);
+  if(!authed(req))return J({error:'unauthorized'},401);
   const account=process.env.R2_ACCOUNT_ID,ak=process.env.R2_ACCESS_KEY||process.env.R2_ACCESS_KEY_ID,
         sk=process.env.R2_SECRET_KEY||process.env.R2_SECRET_ACCESS_KEY,bucket=process.env.R2_BUCKET,
         pub=(process.env.R2_PUBLIC_URL||'').replace(/\/$/,'');

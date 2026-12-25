@@ -165,3 +165,18 @@ footer a{position:relative;z-index:1}
  .headacts .iconbtn{width:34px;height:34px}
  .brandlogo{width:34px!important;height:34px!important}
 }
+
+/* Professional mount reveal — content always ends visible, no scroll traps */
+@keyframes revealUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes revealImg{from{opacity:.4;transform:scale(1.04)}to{opacity:1;transform:none}}
+.hero-copy>*{animation:revealUp .8s cubic-bezier(.22,1,.36,1) both}
+.hero-copy>*:nth-child(2){animation-delay:.08s}.hero-copy>*:nth-child(3){animation-delay:.16s}.hero-copy>*:nth-child(4){animation-delay:.24s}
+.hero-img img.on{animation:revealImg 1.1s cubic-bezier(.22,1,.36,1) both}
+.pcard,.coltile,.dragcard{animation:revealUp .7s cubic-bezier(.22,1,.36,1) both}
+.pgrid>*:nth-child(2),.colgrid>*:nth-child(2){animation-delay:.05s}
+.pgrid>*:nth-child(3),.colgrid>*:nth-child(3){animation-delay:.1s}
+.pgrid>*:nth-child(4),.colgrid>*:nth-child(4){animation-delay:.15s}
+.pgrid>*:nth-child(n+5){animation-delay:.2s}
+.btn{transition:transform .25s cubic-bezier(.22,1,.36,1),background .25s,color .25s}
+.btn:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

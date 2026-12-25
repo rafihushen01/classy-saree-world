@@ -6,32 +6,42 @@ import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGr
 import {wa,COLLECTIONS} from '../lib/catalog';
 import Iris from './Iris';
 import {createOrder,getSettings} from '../lib/csw-store';
+import {useLang,tr,colName,setLang} from '../lib/lang';
 
 const ShopCtx=createContext(null);
 export const useShop=()=>useContext(ShopCtx);
 
+// Product name / colour / badge in Bangla script (shared with page + ProductView)
+const NAME_BN={'Boutique Party Saree':'বুটিক পার্টি শাড়ি','Katan Gadwal Saree':'কাতান গাদোয়াল শাড়ি','Boutique Khaddi Saree':'বুটিক খাদ্দি শাড়ি','Premium Imported Saree':'প্রিমিয়াম ইমপোর্টেড শাড়ি','Budget Party Saree':'বাজেট পার্টি শাড়ি','Wedding & Festive Saree':'বিয়ে ও উৎসবের শাড়ি'};
+const COLOR_BN={'Amber Orange':'অ্যাম্বার কমলা','Crimson Red':'গাঢ় লাল','Emerald Green':'পান্না সবুজ','Golden Yellow':'সোনালি হলুদ','Royal Blue':'রয়্যাল নীল','Royal Purple':'রয়্যাল বেগুনি','Sky Blue':'আকাশি নীল','Teal':'টিল'};
+const BADGE_BN={'New Arrival':'নতুন এসেছে','Best Seller':'সবচেয়ে বেশি বিক্রিত','Wholesale Available':'পাইকারি পাওয়া যায়'};
+export const prodName=(lang,p)=>lang==='bn'?(NAME_BN[p?.name]||p?.name):p?.name;
+export const colorName=(lang,c)=>lang==='bn'?(COLOR_BN[c]||c):c;
+export const badgeName=(lang,b)=>lang==='bn'?(BADGE_BN[b]||b):b;
+
 export function ProductCard({p}){
-  const {wish,toggleWish}=useShop();
+  const {wish,toggleWish}=useShop();const lang=useLang();
   return(<article className="pcard">
-    <Link href={`/product/${p.id}`} aria-label={`${p.name} ${p.sku}`}>
-      <div className="ph"><img src={p.img} alt={`${p.name} — ${p.color} (${p.sku})`} loading="lazy"/>
-        {p.badge&&<span className="badge">{p.badge}</span>}
-        <span className="quick">View Details</span></div>
+    <Link href={`/product/${p.id}`} aria-label={`${prodName(lang,p)} ${p.sku}`}>
+      <div className="ph"><img src={p.img} alt={`${prodName(lang,p)} — ${colorName(lang,p.color)} (${p.sku})`} loading="lazy"/>
+        {p.badge&&<span className="badge">{badgeName(lang,p.badge)}</span>}
+        <span className="quick">{tr(lang,'View Details','বিস্তারিত দেখুন')}</span></div>
     </Link>
-    <button className={`iconbtn wishbtn ${wish.includes(p.id)?'on':''}`} aria-label="Wishlist" aria-pressed={wish.includes(p.id)} onClick={()=>toggleWish(p.id)}
+    <button className={`iconbtn wishbtn ${wish.includes(p.id)?'on':''}`} aria-label={tr(lang,'Wishlist','পছন্দের তালিকা')} aria-pressed={wish.includes(p.id)} onClick={()=>toggleWish(p.id)}
       style={{position:'absolute',top:10,right:10,zIndex:3}}>
       <span className="heartwrap"><Heart size={17} className="heart-outline"/><Heart size={17} className="heart-fill" fill="#9b1b30" color="#9b1b30"/></span></button>
     <div className="pmeta">
-      <div className="col">{p.collection}</div>
-      <Link href={`/product/${p.id}`}><h3>{p.name}</h3></Link>
-      <div className="sub"><span>{p.color} · {p.sku}</span>
-      <span style={{fontWeight:800,color:p.stock<=5?'#9b1b30':'var(--green)'}}>{p.stock<=5?`Only ${p.stock} left`:'In stock'}</span></div>
-      <div style={{fontSize:13.5,fontWeight:800,marginTop:5}}>{p.price?('৳'+Number(p.price).toLocaleString()+' · COD'):'Price on request · COD'}</div>
+      <div className="col">{colName(lang,p.collection)}</div>
+      <Link href={`/product/${p.id}`}><h3>{prodName(lang,p)}</h3></Link>
+      <div className="sub"><span>{colorName(lang,p.color)} · {p.sku}</span>
+      <span style={{fontWeight:800,color:p.stock<=5?'#9b1b30':'var(--green)'}}>{p.stock<=5?tr(lang,`Only ${p.stock} left`,`মাত্র ${p.stock}টি বাকি`):tr(lang,'In stock','স্টকে আছে')}</span></div>
+      <div style={{fontSize:13.5,fontWeight:800,marginTop:5}}>{p.price?('৳'+Number(p.price).toLocaleString()+' · '+tr(lang,'COD','ক্যাশ অন ডেলিভারি')):tr(lang,'Price on request · COD','দাম জানতে যোগাযোগ করুন · ক্যাশ অন ডেলিভারি')}</div>
     </div>
   </article>);
 }
 
 export default function Chrome({children}){
+  const lang=useLang();
   const path=usePathname();const isAdmin=path?.startsWith('/admin');const isPdp=path?.startsWith('/product/');
   const [cart,setCart]=useState([]);const [wish,setWish]=useState([]);
   const [cartOpen,setCartOpen]=useState(false);const [checkout,setCheckout]=useState(false);const [placed,setPlaced]=useState(null);
@@ -49,23 +59,30 @@ export default function Chrome({children}){
 
   if(isAdmin)return <ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}>{children}</ShopCtx.Provider>;
 
+  const care=[['Track your order','অর্ডার ট্র্যাক করুন','/track'],['My Orders','আমার অর্ডার','/orders'],['My Wishlist','পছন্দের তালিকা','/wishlist'],['Cash on Delivery','ক্যাশ অন ডেলিভারি','/#shop'],['Wholesale enquiry','পাইকারি অনুসন্ধান','/#wholesale'],['Customer reviews','ক্রেতাদের রিভিউ','/#reviews'],['Showroom & directions','শোরুম ও দিকনির্দেশনা','/#showroom'],['Watch our videos','ভিডিও দেখুন','/#videos']];
+
   return(<ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}>
-  <div className="announce">Cash on Delivery all over Bangladesh · Retail &amp; Wholesale · Mirpur 10 Showroom</div>
+  <div className="announce">{tr(lang,'Cash on Delivery all over Bangladesh · Retail & Wholesale · Mirpur 10 Showroom','সারা দেশে ক্যাশ অন ডেলিভারি · খুচরা ও পাইকারি · মিরপুর ১০ শোরুম')}</div>
   <header className="sitehead"><div className="headrow">
     <Link href="/" style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}>
       <img className="brandlogo" src="/brand/logo.jpg" alt="Classy Saree World" style={{width:50,height:50,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)',flex:'none'}}/>
       <span><span className="serif brandname" style={{display:'block',fontSize:21,whiteSpace:'nowrap',fontWeight:700,lineHeight:1.05}}>Classy Saree World</span>
-      <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>Stay stylish · Stay new</span></span></Link>
+      <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>{tr(lang,'Stay stylish · Stay new','স্টাইলিশ থাকুন · নতুন থাকুন')}</span></span></Link>
     <nav className="mainnav">
-      <Link href="/#shop">Shop</Link><Link href="/#collections">Collections</Link><Link href="/#videos">Videos</Link>
-      <Link href="/#wholesale">Wholesale</Link><a href="/wishlist">Wishlist</a><a href="/orders">My Orders</a><a href="/track">Track Order</a>
+      <Link href="/#shop">{tr(lang,'Shop','শপ')}</Link><Link href="/#collections">{tr(lang,'Collections','কালেকশন')}</Link><Link href="/#videos">{tr(lang,'Videos','ভিডিও')}</Link>
+      <Link href="/#wholesale">{tr(lang,'Wholesale','পাইকারি')}</Link><a href="/wishlist">{tr(lang,'Wishlist','পছন্দ')}</a><a href="/orders">{tr(lang,'My Orders','আমার অর্ডার')}</a><a href="/track">{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
-      <Link className="iconbtn searchbtn" href="/#shop" aria-label="Search sarees"><Search size={18}/></Link>
-      <a className="iconbtn" href="/wishlist" aria-label="Wishlist" style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
-      <a className="iconbtn" href="/orders" aria-label="My Orders" title="My Orders"><Package size={19} strokeWidth={2.1}/></a>
-      <button className="iconbtn" onClick={()=>setCartOpen(true)} aria-label="Shopping bag"><ShoppingBag size={18}/>{count>0&&<span className="cartcount">{count}</span>}</button>
-      <a className="btn btn-black ordernow" style={{padding:'12px 22px'}} href={wa('Assalamu alaikum! I want to order a saree.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Order Now</a>
+      <span role="group" aria-label={tr(lang,'Language','ভাষা')} style={{display:'inline-flex',flex:'none',alignItems:'center',border:'1px solid var(--line)',borderRadius:999,overflow:'hidden',fontSize:12,fontWeight:800,lineHeight:1}}>
+        <button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')} style={{padding:'7px 9px',background:lang==='en'?'var(--black)':'transparent',color:lang==='en'?'#fff':'inherit'}}>EN</button>
+        <span aria-hidden="true" style={{opacity:.4}}>|</span>
+        <button type="button" aria-pressed={lang==='bn'} onClick={()=>setLang('bn')} style={{padding:'7px 9px',background:lang==='bn'?'var(--black)':'transparent',color:lang==='bn'?'#fff':'inherit'}}>বাংলা</button>
+      </span>
+      <Link className="iconbtn searchbtn" href="/#shop" aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}><Search size={18}/></Link>
+      <a className="iconbtn" href="/wishlist" aria-label={tr(lang,'Wishlist','পছন্দের তালিকা')} style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
+      <a className="iconbtn" href="/orders" aria-label={tr(lang,'My Orders','আমার অর্ডার')} title={tr(lang,'My Orders','আমার অর্ডার')}><Package size={19} strokeWidth={2.1}/></a>
+      <button className="iconbtn" onClick={()=>setCartOpen(true)} aria-label={tr(lang,'Shopping bag','কেনাকাটার ব্যাগ')}><ShoppingBag size={18}/>{count>0&&<span className="cartcount">{count}</span>}</button>
+      <a className="btn btn-black ordernow" style={{padding:'12px 22px'}} href={wa(tr(lang,'Assalamu alaikum! I want to order a saree.','আসসালামু আলাইকুম! আমি একটি শাড়ি অর্ডার করতে চাই।'))} target="_blank" rel="noreferrer"><MessageCircle size={16}/> {tr(lang,'Order Now','এখনই অর্ডার করুন')}</a>
     </div>
   </div></header>
 
@@ -75,69 +92,69 @@ export default function Chrome({children}){
     <div className="wrap" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:36}}>
       <div><img src="/brand/logo.jpg" alt="Classy Saree World" style={{width:72,height:72,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)'}}/>
         <div className="serif" style={{fontSize:24,fontWeight:700,marginTop:14}}>Classy Saree World</div>
-        <p style={{opacity:.72,lineHeight:1.7,marginTop:8,fontSize:14.5}}>Stay stylish, stay new.<br/>Authentic imported sarees — retail &amp; wholesale.</p></div>
-      <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Collections</h4>
-        {COLLECTIONS.slice(1).map(c=><Link key={c} href="/#shop" style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5}}>{c}</Link>)}</div>
-      <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Customer Care</h4>
-        {[['Track your order','/track'],['My Orders','/orders'],['My Wishlist','/wishlist'],['Cash on Delivery','/#shop'],['Wholesale enquiry','/#wholesale'],['Customer reviews','/#reviews'],['Showroom & directions','/#showroom'],['Watch our videos','/#videos']].map(([t,h])=>
-        <a key={t} href={h} style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5,padding:'4px 0'}}>{t}</a>)}</div>
-      <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Contact</h4>
-        <p style={{opacity:.85,lineHeight:1.85,fontSize:14.5}}>Mirpur 10 Metro Station, Pillar 242,<br/>BFC Restaurant Building, Lift 12, Dhaka<br/>Mobile: 01726-245057<br/>WhatsApp: +880 1334-996622</p>
-        <a href="https://www.facebook.com/Classysareeworld" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800,display:'inline-block',marginTop:10}}>Facebook · 190K followers →</a></div>
+        <p style={{opacity:.72,lineHeight:1.7,marginTop:8,fontSize:14.5}}>{tr(lang,'Stay stylish, stay new.','স্টাইলিশ থাকুন, নতুন থাকুন।')}<br/>{tr(lang,'Authentic imported sarees — retail & wholesale.','আসল ইমপোর্টেড শাড়ি — খুচরা ও পাইকারি।')}</p></div>
+      <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>{tr(lang,'Collections','কালেকশন')}</h4>
+        {COLLECTIONS.slice(1).map(c=><Link key={c} href="/#shop" style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5}}>{colName(lang,c)}</Link>)}</div>
+      <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>{tr(lang,'Customer Care','ক্রেতা সেবা')}</h4>
+        {care.map(([en,bn,h])=>
+        <a key={h+en} href={h} style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5,padding:'4px 0'}}>{tr(lang,en,bn)}</a>)}</div>
+      <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>{tr(lang,'Contact','যোগাযোগ')}</h4>
+        <p style={{opacity:.85,lineHeight:1.85,fontSize:14.5}}>{lang==='bn'?<>মিরপুর ১০ মেট্রো স্টেশন, পিলার ২৪২,<br/>বিএফসি রেস্টুরেন্ট বিল্ডিং, লিফট ১২, ঢাকা<br/>মোবাইল: 01726-245057<br/>হোয়াটসঅ্যাপ: +880 1334-996622</>:<>Mirpur 10 Metro Station, Pillar 242,<br/>BFC Restaurant Building, Lift 12, Dhaka<br/>Mobile: 01726-245057<br/>WhatsApp: +880 1334-996622</>}</p>
+        <a href="https://www.facebook.com/Classysareeworld" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800,display:'inline-block',marginTop:10}}>{tr(lang,'Facebook · 190K followers →','ফেসবুক · ১৯০ হাজার অনুসারী →')}</a></div>
     </div>
     <div className="wrap" style={{borderTop:'1px solid #33291a',marginTop:40,paddingTop:20,fontSize:13,opacity:.6,display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:10}}>
-      <span>© {new Date().getFullYear()} Classy Saree World · Sister concern of Classy Fashion</span><span>Cash on Delivery · সারা দেশে</span><span>Design and Developed by <a href="https://devrafikhan01.vercel.app" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800}}>Mohammad Rafi Khan</a></span></div>
+      <span>© {new Date().getFullYear()} Classy Saree World · {tr(lang,'Sister concern of Classy Fashion','ক্লাসি ফ্যাশনের সহযোগী প্রতিষ্ঠান')}</span><span>{tr(lang,'Cash on Delivery · Nationwide','সারা দেশে ক্যাশ অন ডেলিভারি')}</span><span>{tr(lang,'Design and Developed by','ডিজাইন ও তৈরি')} <a href="https://devrafikhan01.vercel.app" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800}}>Mohammad Rafi Khan</a></span></div>
   </footer>
 
   {!isPdp&&<nav className="mobilenav">
-    <Link href="/"><Home size={20}/>Home</Link>
-    <Link href="/#shop"><LayoutGrid size={20}/>Shop</Link>
-    <a href="/wishlist" style={{position:'relative'}}><Heart size={20} fill={wish.length?'#9b1b30':'none'} color={wish.length?'#9b1b30':'currentColor'}/>Wishlist{wish.length>0&&<span className="cartcount" style={{top:0,right:'18%'}}>{wish.length}</span>}</a>
-    <a href="/orders"><Package size={21} strokeWidth={2.1}/>Orders</a>
-    <button onClick={()=>setCartOpen(true)} style={{position:'relative'}}><ShoppingBag size={20}/>Bag{count>0&&<span className="cartcount" style={{top:0,right:'22%'}}>{count}</span>}</button>
+    <Link href="/"><Home size={20}/>{tr(lang,'Home','হোম')}</Link>
+    <Link href="/#shop"><LayoutGrid size={20}/>{tr(lang,'Shop','শপ')}</Link>
+    <a href="/wishlist" style={{position:'relative'}}><Heart size={20} fill={wish.length?'#9b1b30':'none'} color={wish.length?'#9b1b30':'currentColor'}/>{tr(lang,'Wishlist','পছন্দ')}{wish.length>0&&<span className="cartcount" style={{top:0,right:'18%'}}>{wish.length}</span>}</a>
+    <a href="/orders"><Package size={21} strokeWidth={2.1}/>{tr(lang,'Orders','অর্ডার')}</a>
+    <button onClick={()=>setCartOpen(true)} style={{position:'relative'}}><ShoppingBag size={20}/>{tr(lang,'Bag','ব্যাগ')}{count>0&&<span className="cartcount" style={{top:0,right:'22%'}}>{count}</span>}</button>
   </nav>}
 
   {cartOpen&&<><div className="overlay" onClick={()=>setCartOpen(false)}/><aside className="drawer">
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><h3 style={{fontSize:26}}>Your Bag</h3>
-      <button className="iconbtn" onClick={()=>setCartOpen(false)} aria-label="Close bag"><X size={18}/></button></div>
-    {cart.length===0?<p style={{color:'var(--muted)',marginTop:30,lineHeight:1.7}}>Your bag is empty. Add a saree you love — pay cash on delivery.</p>:
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><h3 style={{fontSize:26}}>{tr(lang,'Your Bag','আপনার ব্যাগ')}</h3>
+      <button className="iconbtn" onClick={()=>setCartOpen(false)} aria-label={tr(lang,'Close bag','ব্যাগ বন্ধ করুন')}><X size={18}/></button></div>
+    {cart.length===0?<p style={{color:'var(--muted)',marginTop:30,lineHeight:1.7}}>{tr(lang,'Your bag is empty.','আপনার ব্যাগ খালি।')}</p>:
     <>{cart.map(i=>(
       <div key={i.id} style={{display:'flex',gap:14,padding:'16px 0',borderBottom:'1px solid var(--line)'}}>
-        <Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><img src={i.img} alt={i.name} style={{width:72,height:96,objectFit:'cover',objectPosition:'top'}}/></Link>
-        <div style={{flex:1,minWidth:0}}><Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><b>{i.name}</b></Link>
-          <div style={{fontSize:13,color:'var(--muted)',marginTop:2}}>{i.sku} · {i.color} · {i.price?'৳'+Number(i.price).toLocaleString():'Price on request'}</div>
+        <Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><img src={i.img} alt={prodName(lang,i)} style={{width:72,height:96,objectFit:'cover',objectPosition:'top'}}/></Link>
+        <div style={{flex:1,minWidth:0}}><Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><b>{prodName(lang,i)}</b></Link>
+          <div style={{fontSize:13,color:'var(--muted)',marginTop:2}}>{i.sku} · {colorName(lang,i.color)} · {i.price?'৳'+Number(i.price).toLocaleString():tr(lang,'Price on request','দাম জানতে যোগাযোগ করুন')}</div>
           <div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}>
-            <button className="iconbtn" style={{width:34,height:34}} aria-label="Decrease" onClick={()=>setCart(c=>c.map(x=>x.id===i.id?{...x,qty:Math.max(1,x.qty-1)}:x))}><Minus size={15}/></button>
+            <button className="iconbtn" style={{width:34,height:34}} aria-label={tr(lang,'Decrease','কমান')} onClick={()=>setCart(c=>c.map(x=>x.id===i.id?{...x,qty:Math.max(1,x.qty-1)}:x))}><Minus size={15}/></button>
             <b>{i.qty}</b>
-            <button className="iconbtn" style={{width:34,height:34}} aria-label="Increase" onClick={()=>setCart(c=>c.map(x=>x.id===i.id?{...x,qty:x.qty+1}:x))}><Plus size={15}/></button>
-            <button className="iconbtn" style={{width:34,height:34,color:'#9b1b30'}} aria-label="Remove" onClick={()=>setCart(c=>c.filter(x=>x.id!==i.id))}><Trash2 size={15}/></button>
+            <button className="iconbtn" style={{width:34,height:34}} aria-label={tr(lang,'Increase','বাড়ান')} onClick={()=>setCart(c=>c.map(x=>x.id===i.id?{...x,qty:x.qty+1}:x))}><Plus size={15}/></button>
+            <button className="iconbtn" style={{width:34,height:34,color:'#9b1b30'}} aria-label={tr(lang,'Remove','সরান')} onClick={()=>setCart(c=>c.filter(x=>x.id!==i.id))}><Trash2 size={15}/></button>
           </div></div></div>))}
     {!checkout?<>
-      <p style={{color:'var(--muted)',lineHeight:1.65,margin:'18px 0',fontSize:14.5}}>Subtotal: ৳{cart.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0).toLocaleString()} + delivery charge by district. Pay cash on delivery — no advance.</p>
-      <button className="btn btn-black" style={{width:'100%'}} onClick={()=>setCheckout(true)}>Place Cash-on-Delivery Order</button>
+      <p style={{color:'var(--muted)',lineHeight:1.65,margin:'18px 0',fontSize:14.5}}>{tr(lang,`Subtotal: ৳${cart.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0).toLocaleString()} + delivery. No advance.`,`মোট: ৳${cart.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0).toLocaleString()} + ডেলিভারি চার্জ। অগ্রিম লাগবে না।`)}</p>
+      <button className="btn btn-black" style={{width:'100%'}} onClick={()=>setCheckout(true)}>{tr(lang,'Place Cash-on-Delivery Order','ক্যাশ অন ডেলিভারিতে অর্ডার করুন')}</button>
       <a className="btn btn-wa" style={{width:'100%',marginTop:11}} target="_blank" rel="noreferrer"
-        href={wa('Assalamu alaikum! I want to order:\n'+cart.map(i=>`• ${i.name} (${i.sku}) x${i.qty}`).join('\n'))}><MessageCircle size={17}/> Order via WhatsApp</a></>:
+        href={wa(lang==='bn'?'আসসালামু আলাইকুম! আমি অর্ডার করতে চাই:\n'+cart.map(i=>`• ${prodName(lang,i)} (${i.sku}) x${i.qty}`).join('\n'):'Assalamu alaikum! I want to order:\n'+cart.map(i=>`• ${i.name} (${i.sku}) x${i.qty}`).join('\n'))}><MessageCircle size={17}/> {tr(lang,'Order via WhatsApp','হোয়াটসঅ্যাপে অর্ডার করুন')}</a></>:
     <form onSubmit={placeOrder} style={{display:'grid',gap:14,marginTop:20}}>
-      <h4 className="serif" style={{fontSize:21}}>Delivery details</h4>
-      <div><label>Full name</label><input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></div>
-      <div><label>Mobile / WhatsApp</label><input required value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="01XXXXXXXXX"/></div>
-      <div><label>Full address</label><textarea required rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="House, road, area, district"/></div>
-      <div><label>Delivery zone</label><select value={form.area} onChange={e=>setForm({...form,area:e.target.value})}><option>Inside Dhaka</option><option>Outside Dhaka</option></select>
-      <div style={{fontSize:13,color:'var(--muted)',marginTop:6}}>Delivery charge: ৳{form.area==='Outside Dhaka'?settings.outsideDhakaCharge:settings.insideDhakaCharge} · COD</div></div>
-      <div><label>Coupon code (optional)</label><input value={form.coupon} onChange={e=>setForm({...form,coupon:e.target.value})} placeholder="CLASSY10 / FREEDEL"/></div>
-      <button className="btn btn-black">Confirm COD Order</button>
+      <h4 className="serif" style={{fontSize:21}}>{tr(lang,'Delivery details','ডেলিভারির তথ্য')}</h4>
+      <div><label>{tr(lang,'Full name','পুরো নাম')}</label><input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></div>
+      <div><label>{tr(lang,'Mobile / WhatsApp','মোবাইল / হোয়াটসঅ্যাপ')}</label><input required value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="01XXXXXXXXX"/></div>
+      <div><label>{tr(lang,'Full address','পুরো ঠিকানা')}</label><textarea required rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder={tr(lang,'House, road, area, district','বাসা, রোড, এলাকা, জেলা')}/></div>
+      <div><label>{tr(lang,'Delivery zone','ডেলিভারি এলাকা')}</label><select value={form.area} onChange={e=>setForm({...form,area:e.target.value})}><option value="Inside Dhaka">{tr(lang,'Inside Dhaka','ঢাকার ভিতরে')}</option><option value="Outside Dhaka">{tr(lang,'Outside Dhaka','ঢাকার বাইরে')}</option></select>
+      <div style={{fontSize:13,color:'var(--muted)',marginTop:6}}>{tr(lang,'Delivery charge','ডেলিভারি চার্জ')}: ৳{form.area==='Outside Dhaka'?settings.outsideDhakaCharge:settings.insideDhakaCharge} · {tr(lang,'COD','ক্যাশ অন ডেলিভারি')}</div></div>
+      <div><label>{tr(lang,'Coupon code (optional)','কুপন কোড (ঐচ্ছিক)')}</label><input value={form.coupon} onChange={e=>setForm({...form,coupon:e.target.value})} placeholder="CLASSY10 / FREEDEL"/></div>
+      <button className="btn btn-black">{tr(lang,'Confirm COD Order','অর্ডার নিশ্চিত করুন')}</button>
     </form>}</>}
   </aside></>}
 
   {placed&&<><div className="overlay" onClick={()=>setPlaced(null)}/><div className="modal"><div className="modal-card" style={{maxWidth:520,padding:38,textAlign:'center'}}>
     <PackageCheck size={50} color="var(--gold)" style={{margin:'0 auto'}}/>
-    <h3 style={{fontSize:29,margin:'16px 0 10px'}}>Order placed, {placed.name.split(' ')[0]}!</h3>
-    <p style={{color:'var(--muted)',lineHeight:1.7}}>Order <b>{placed.id}</b> received. Apnar invoice automatically ready — ekhoni khulchi… We'll call/WhatsApp <b>{placed.phone}</b> to confirm delivery. Pay cash when your saree arrives.</p>
+    <h3 style={{fontSize:29,margin:'16px 0 10px'}}>{tr(lang,`Order placed, ${placed.name.split(' ')[0]}!`,`অর্ডার হয়েছে, ${placed.name.split(' ')[0]}!`)}</h3>
+    <p style={{color:'var(--muted)',lineHeight:1.7}}>{lang==='bn'?<>অর্ডার <b>{placed.id}</b> পেয়েছি। নিশ্চিত করতে <b>{placed.phone}</b> নম্বরে কল/হোয়াটসঅ্যাপ করব। শাড়ি পেয়ে টাকা দিন।</>:<>Order <b>{placed.id}</b> received. We will call/WhatsApp <b>{placed.phone}</b> to confirm. Pay cash on delivery.</>}</p>
     <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap',marginTop:22}}>
-    <a className="btn btn-black" href={`/invoice/${placed.id}?new=1`}>View Invoice Now</a>
-    <a className="btn btn-line" href={`/track?q=${placed.id}`}>Track Order</a>
-    <a className="btn btn-wa" target="_blank" rel="noreferrer" href={wa(`Assalamu alaikum! I just placed COD order ${placed.id}.`)}><MessageCircle size={17}/> WhatsApp</a></div>
-    <div><button className="btn btn-line" style={{marginTop:13}} onClick={()=>setPlaced(null)}>Continue Shopping</button></div>
+    <a className="btn btn-black" href={`/invoice/${placed.id}?new=1`}>{tr(lang,'View Invoice','ইনভয়েস দেখুন')}</a>
+    <a className="btn btn-line" href={`/track?q=${placed.id}`}>{tr(lang,'Track Order','অর্ডার ট্র্যাক করুন')}</a>
+    <a className="btn btn-wa" target="_blank" rel="noreferrer" href={wa(tr(lang,`Assalamu alaikum! I just placed COD order ${placed.id}.`,`আসসালামু আলাইকুম! আমি ক্যাশ অন ডেলিভারিতে অর্ডার করেছি: ${placed.id}।`))}><MessageCircle size={17}/> {tr(lang,'WhatsApp','হোয়াটসঅ্যাপ')}</a></div>
+    <div><button className="btn btn-line" style={{marginTop:13}} onClick={()=>setPlaced(null)}>{tr(lang,'Continue Shopping','কেনাকাটা চালিয়ে যান')}</button></div>
   </div></div></>}
 
   <Iris/>

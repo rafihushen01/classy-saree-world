@@ -3,40 +3,42 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {Search,Printer,PackageSearch,MessageCircle} from 'lucide-react';
 import {getOrders,findOrders,orderTotals,fmtTk,getSettings} from '../../lib/csw-store';
+import {useLang,tr,statusName} from '../../lib/lang';
+const areaName=(lang,a)=>a==='Inside Dhaka'?tr(lang,'Inside Dhaka','ঢাকার ভিতরে'):a==='Outside Dhaka'?tr(lang,'Outside Dhaka','ঢাকার বাইরে'):a;
 export default function Orders(){
- const [mine,setMine]=useState([]);const [q,setQ]=useState('');const [found,setFound]=useState(null);
+ const lang=useLang();const [mine,setMine]=useState([]);const [q,setQ]=useState('');const [found,setFound]=useState(null);
  useEffect(()=>{try{const ids=new Set(JSON.parse(localStorage.getItem('csw-orders')||'[]').map(o=>o.id));setMine(getOrders().filter(o=>ids.has(o.id)))}catch{}},[]);
  const st=getSettings();const list=found!==null?found:mine;
  const search=e=>{e.preventDefault();if(q.trim())setFound(findOrders(q))};
  return(<main className="wrap" style={{padding:'44px 24px 100px',maxWidth:920}}>
-  <div className="eyebrow">Customer Account</div>
-  <h1 className="serif" style={{fontSize:'clamp(32px,5vw,48px)',margin:'10px 0 12px'}}>My Orders</h1>
-  <p style={{color:'var(--muted)',lineHeight:1.75,marginBottom:24}}>Ei device theke kora order gula niche dekhabe. Onno device-er order khujte mobile number ba order ID din.</p>
+  <div className="eyebrow">{tr(lang,'Customer Account','গ্রাহক অ্যাকাউন্ট')}</div>
+  <h1 className="serif" style={{fontSize:'clamp(32px,5vw,48px)',margin:'10px 0 12px'}}>{tr(lang,'My Orders','আমার অর্ডার')}</h1>
+  <p style={{color:'var(--muted)',lineHeight:1.75,marginBottom:24}}>{tr(lang,'Orders from this device. Search by mobile number or order ID.','এই ডিভাইসের অর্ডার। মোবাইল নম্বর বা অর্ডার আইডি দিয়ে খুঁজুন।')}</p>
   <form onSubmit={search} style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:8}}>
-   <input value={q} onChange={e=>setQ(e.target.value)} placeholder="01XXXXXXXXX  or  CSW-ORD-XXXXXX" style={{flex:'1 1 260px',padding:'16px 18px',fontSize:16}}/>
-   <button className="btn btn-black"><Search size={17}/> Find Order</button>
-   {found!==null&&<button type="button" className="btn btn-line" onClick={()=>{setFound(null);setQ('')}}>My Orders</button>}
+   <input value={q} onChange={e=>setQ(e.target.value)} placeholder={tr(lang,'01XXXXXXXXX  or  CSW-ORD-XXXXXX','01XXXXXXXXX  অথবা  CSW-ORD-XXXXXX')} style={{flex:'1 1 260px',padding:'16px 18px',fontSize:16}}/>
+   <button className="btn btn-black"><Search size={17}/> {tr(lang,'Find Order','অর্ডার খুঁজুন')}</button>
+   {found!==null&&<button type="button" className="btn btn-line" onClick={()=>{setFound(null);setQ('')}}>{tr(lang,'My Orders','আমার অর্ডার')}</button>}
   </form>
   {list.length===0?<div style={{background:'var(--ivory)',border:'1px solid var(--line)',padding:'48px 24px',textAlign:'center',marginTop:24}}>
    <PackageSearch size={44} color="var(--gold)" style={{margin:'0 auto 16px'}}/>
-   <h2 className="serif" style={{fontSize:26,marginBottom:10}}>{found!==null?'No order found':'Ekhono kono order nai'}</h2>
-   <p style={{color:'var(--muted)',marginBottom:22}}>{found!==null?'Number/ID check kore abar try korun.':'Order korlei ekhane status, invoice sob paben.'}</p>
-   <Link className="btn btn-black" href="/#shop">Shop Sarees</Link></div>
+   <h2 className="serif" style={{fontSize:26,marginBottom:10}}>{found!==null?tr(lang,'No order found','অর্ডার পাওয়া যায়নি'):tr(lang,'No orders yet','এখনো কোনো অর্ডার নেই')}</h2>
+   <p style={{color:'var(--muted)',marginBottom:22}}>{found!==null?tr(lang,'Check the number/ID and try again.','নম্বর/আইডি যাচাই করে আবার চেষ্টা করুন।'):tr(lang,'Your order status and invoice will appear here.','অর্ডারের অবস্থা ও ইনভয়েস এখানে দেখা যাবে।')}</p>
+   <Link className="btn btn-black" href="/#shop">{tr(lang,'Shop Sarees','শাড়ি দেখুন')}</Link></div>
   :list.map(o=>{const t=orderTotals(o);return(<article key={o.id} style={{marginTop:22,background:'#fff',border:'1px solid var(--line)',padding:'24px clamp(16px,3vw,30px)'}}>
    <div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
     <div><div className="serif" style={{fontSize:24,fontWeight:700}}>{o.id}</div>
-    <div style={{color:'var(--muted)',fontSize:13,marginTop:3}}>{new Date(o.at).toLocaleString()} · {o.area} · {o.items.length} item</div></div>
-    <span style={{background:'var(--black)',color:'var(--gold2)',padding:'8px 14px',fontWeight:800,fontSize:12,letterSpacing:'.07em',textTransform:'uppercase',height:'fit-content'}}>{o.status}</span></div>
+    <div style={{color:'var(--muted)',fontSize:13,marginTop:3}}>{new Date(o.at).toLocaleString()} · {areaName(lang,o.area)} · {o.items.length} {tr(lang,'item','টি পণ্য')}</div></div>
+    <span style={{background:'var(--black)',color:'var(--gold2)',padding:'8px 14px',fontWeight:800,fontSize:12,letterSpacing:'.07em',textTransform:'uppercase',height:'fit-content'}}>{statusName(lang,o.status)}</span></div>
    <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'16px 0'}}>{o.items.map((i,j)=>
     <Link key={j} href={`/product/${i.id}`} style={{display:'flex',gap:10,alignItems:'center',border:'1px solid var(--line)',padding:8,paddingRight:14}}>
      {i.img&&<img src={i.img} alt="" style={{width:40,height:52,objectFit:'cover',objectPosition:'top'}}/>}
-     <span style={{fontSize:13.5}}><b>{i.name}</b><br/><span style={{color:'var(--muted)'}}>{i.sku} · Qty {i.qty} · {i.price!=null?fmtTk(i.price*i.qty):'Price on request'}</span></span></Link>)}</div>
+     <span style={{fontSize:13.5}}><b>{i.name}</b><br/><span style={{color:'var(--muted)'}}>{i.sku} · {tr(lang,'Qty','পরিমাণ')} {i.qty} · {i.price!=null?fmtTk(i.price*i.qty):tr(lang,'Price on request','দাম জানতে যোগাযোগ করুন')}</span></span></Link>)}</div>
    <div style={{display:'flex',justifyContent:'space-between',fontSize:16,borderTop:'1px solid var(--line)',paddingTop:14}}>
-    <span>Total (COD, delivery shoho)</span><b>{t.total!=null?fmtTk(t.total):'Confirmed on WhatsApp'}</b></div>
+    <span>{tr(lang,'Total (COD, incl. delivery)','মোট (ডেলিভারিসহ COD)')}</span><b>{t.total!=null?fmtTk(t.total):tr(lang,'Confirmed on WhatsApp','WhatsApp-এ নিশ্চিত হবে')}</b></div>
    <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:18}}>
-    <a className="btn btn-black" href={`/track?q=${o.id}`}>Track Order</a>
-    <a className="btn btn-line" href={`/invoice/${o.id}`}><Printer size={15}/> Invoice</a>
-    <a className="btn btn-wa" target="_blank" rel="noreferrer" href={`https://wa.me/${st.whatsapp}?text=${encodeURIComponent('Assalamu alaikum! Amar order '+o.id+' er update chai.')}`}><MessageCircle size={15}/> WhatsApp</a>
+    <a className="btn btn-black" href={`/track?q=${o.id}`}>{tr(lang,'Track Order','অর্ডার ট্র্যাক করুন')}</a>
+    <a className="btn btn-line" href={`/invoice/${o.id}`}><Printer size={15}/> {tr(lang,'Invoice','ইনভয়েস')}</a>
+    <a className="btn btn-wa" target="_blank" rel="noreferrer" href={`https://wa.me/${st.whatsapp}?text=${encodeURIComponent(tr(lang,'Assalamu alaikum! I need an update on my order ','আসসালামু আলাইকুম! আমার অর্ডারের আপডেট জানতে চাই: ')+o.id)}`}><MessageCircle size={15}/> WhatsApp</a>
    </div></article>)})}
  </main>);
 }
