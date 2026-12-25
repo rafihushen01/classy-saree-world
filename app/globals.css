@@ -24,8 +24,8 @@ label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:upperca
 /* header */
 .announce{background:var(--black);color:#e9dcc0;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:9px 16px}
 .sitehead{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.headrow{display:flex;align-items:center;gap:18px;padding:12px 24px;max-width:1320px;margin:0 auto}
-.mainnav{margin-left:auto;display:flex;gap:18px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.headrow>a:first-child{flex:none}
+.headrow{display:flex;align-items:center;gap:22px;padding:8px 24px;max-width:1320px;margin:0 auto}
+.mainnav{margin-left:auto;display:flex;gap:26px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.headrow>a:first-child{flex:none}
 .mainnav a{padding:6px 0;border-bottom:1px solid transparent}.mainnav a:hover{border-color:var(--gold);color:var(--gold)}
 .cartcount{position:absolute;top:-5px;right:-5px;background:var(--maroon);color:#fff;font-size:11px;font-weight:900;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
 /* product grid + card */
@@ -185,3 +185,5 @@ footer a{position:relative;z-index:1}
 /* every-device guard */
 img,video{max-width:100%}.headrow{min-width:0}.headacts{flex:none}
 @media(max-width:360px){.brandname{font-size:12.5px!important}.headacts .iconbtn{width:32px;height:32px}.headrow{gap:6px;padding:8px 10px}.announce{letter-spacing:.06em}}
+
+@media(min-width:861px){.ordersbtn{display:none}}

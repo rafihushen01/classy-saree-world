@@ -74,17 +74,16 @@ export default function Chrome({children}){
   <div className="announce">{tr(lang,'Cash on Delivery all over Bangladesh · Retail & Wholesale · Mirpur 10 Showroom','সারা দেশে ক্যাশ অন ডেলিভারি · খুচরা ও পাইকারি · মিরপুর ১০ শোরুম')}</div>
   <header className="sitehead"><div className="headrow">
     <Link href="/" style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}>
-      <img className="brandlogo" src="/brand/logo.jpg" alt="Classy Saree World" style={{width:50,height:50,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)',flex:'none'}}/>
-      <span><span className="serif brandname" style={{display:'block',fontSize:21,whiteSpace:'nowrap',fontWeight:700,lineHeight:1.05}}>Classy Saree World</span>
+      <img className="brandlogo" src="/brand/logo.jpg" alt="Classy Saree World" style={{width:42,height:42,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)',flex:'none'}}/>
+      <span><span className="serif brandname" style={{display:'block',fontSize:19,whiteSpace:'nowrap',fontWeight:700,lineHeight:1.05}}>Classy Saree World</span>
       <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>{tr(lang,'Stay stylish · Stay new','স্টাইলিশ থাকুন · নতুন থাকুন')}</span></span></Link>
     <nav className="mainnav">
-      <Link href="/#shop">{tr(lang,'Shop','শপ')}</Link><Link href="/#collections">{tr(lang,'Collections','কালেকশন')}</Link><Link href="/#videos">{tr(lang,'Videos','ভিডিও')}</Link>
-      <Link href="/#wholesale">{tr(lang,'Wholesale','পাইকারি')}</Link><a href="/wishlist">{tr(lang,'Wishlist','পছন্দ')}</a><a href="/orders">{tr(lang,'My Orders','আমার অর্ডার')}</a><a href="/track">{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
+      <Link href="/#shop">{tr(lang,'Shop','শপ')}</Link><Link href="/#collections">{tr(lang,'Collections','কালেকশন')}</Link><Link href="/#wholesale">{tr(lang,'Wholesale','পাইকারি')}</Link>
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
       <Link className="iconbtn searchbtn" href="/#shop" aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}><Search size={18}/></Link>
       <a className="iconbtn" href="/wishlist" aria-label={tr(lang,'Wishlist','পছন্দের তালিকা')} style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
-      <a className="iconbtn" href="/orders" aria-label={tr(lang,'My Orders','আমার অর্ডার')} title={tr(lang,'My Orders','আমার অর্ডার')}><Package size={19} strokeWidth={2.1}/></a>
+      <a className="iconbtn ordersbtn" href="/orders" aria-label={tr(lang,'My Orders','আমার অর্ডার')} title={tr(lang,'My Orders','আমার অর্ডার')}><Package size={19} strokeWidth={2.1}/></a>
       <span style={{position:'relative',flex:'none'}}>
         <button className="iconbtn" onClick={()=>setProfileOpen(o=>!o)} aria-label={tr(lang,'Profile','প্রোফাইল')} aria-haspopup="menu" aria-expanded={profileOpen} title={session?session.name:tr(lang,'Sign in','সাইন ইন')}>
           <CircleUserRound size={20} color={session?'var(--gold)':'currentColor'}/>{session?.role==='admin'&&<span className="cartcount" style={{background:'var(--gold)',color:'#171310'}}>A</span>}</button>
@@ -97,15 +96,23 @@ export default function Chrome({children}){
               :<><a role="menuitem" href="/profile" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My profile','আমার প্রোফাইল')}</a>
                 <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
                 <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a></>}
+            <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
+            <a role="menuitem" href="/track" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
+            <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a>
+            <a role="menuitem" href="/#videos" onClick={()=>setProfileOpen(false)} style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Videos','ভিডিও')}</a>
             <button role="menuitem" onClick={()=>{signOut();setSession(null);setProfileOpen(false)}} style={{display:'flex',gap:10,alignItems:'center',padding:'10px 12px',borderRadius:12,border:'none',background:'transparent',fontWeight:700,textAlign:'left',cursor:'pointer'}}><LogOut size={16}/>{tr(lang,'Sign out','সাইন আউট')}</button>
           </>:<>
             <button role="menuitem" onClick={()=>{setAuthMode('signin');setAuthOpen(true);setProfileOpen(false)}} style={{padding:'11px 12px',borderRadius:12,border:'none',background:'var(--black)',color:'#fff',fontWeight:800,cursor:'pointer'}}>{tr(lang,'Sign in','সাইন ইন')}</button>
             <button role="menuitem" onClick={()=>{setAuthMode('signup');setAuthOpen(true);setProfileOpen(false)}} style={{padding:'11px 12px',borderRadius:12,border:'1px solid var(--line)',background:'#fff',fontWeight:800,cursor:'pointer'}}>{tr(lang,'Create account','অ্যাকাউন্ট তৈরি করুন')}</button>
-          </>}
+            <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
+            <a role="menuitem" href="/track" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
+            <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a>
+            <a role="menuitem" href="/#videos" onClick={()=>setProfileOpen(false)} style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Videos','ভিডিও')}</a>
+            </>}
         </span></>}
       </span>
       <button className="iconbtn" onClick={()=>setCartOpen(true)} aria-label={tr(lang,'Shopping bag','কেনাকাটার ব্যাগ')}><ShoppingBag size={18}/>{count>0&&<span className="cartcount">{count}</span>}</button>
-      <a className="btn btn-black ordernow" style={{padding:'12px 22px'}} href={wa(tr(lang,'Assalamu alaikum! I want to order a saree.','আসসালামু আলাইকুম! আমি একটি শাড়ি অর্ডার করতে চাই।'))} target="_blank" rel="noreferrer"><MessageCircle size={16}/> {tr(lang,'Order Now','এখনই অর্ডার করুন')}</a>
+      <a className="btn btn-black ordernow" style={{padding:'10px 18px'}} href={wa(tr(lang,'Assalamu alaikum! I want to order a saree.','আসসালামু আলাইকুম! আমি একটি শাড়ি অর্ডার করতে চাই।'))} target="_blank" rel="noreferrer"><MessageCircle size={16}/> {tr(lang,'Order Now','এখনই অর্ডার করুন')}</a>
     </div>
   </div></header>
 
