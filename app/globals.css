@@ -187,3 +187,8 @@ img,video{max-width:100%}.headrow{min-width:0}.headacts{flex:none}
 @media(max-width:360px){.brandname{font-size:12.5px!important}.headacts .iconbtn{width:32px;height:32px}.headrow{gap:6px;padding:8px 10px}.announce{letter-spacing:.06em}}
 
 @media(min-width:861px){.ordersbtn{display:none}}
+
+.searchwrap{flex:0 1 280px;min-width:150px}.searchbar{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff}.searchbar:focus-within{border-color:var(--gold)}.searchbar input{border:none;outline:none;flex:1;min-width:0;font-size:14px;background:transparent;font-family:inherit}
+.wa-float{position:fixed;right:22px;bottom:86px;z-index:70;width:54px;height:54px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+@media(max-width:860px){.searchwrap{flex:0 1 130px;min-width:96px}.searchbar{padding:7px 10px}.wa-float{right:16px;bottom:148px;width:50px;height:50px}}
+@media(max-width:640px){.searchwrap{flex-basis:104px;min-width:84px}.searchbar input{font-size:13px}}
