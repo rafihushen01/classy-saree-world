@@ -142,7 +142,7 @@ export default function Iris(){
   const [msgs,setMsgs]=useState([{from:'bot',text:greeting('en')}]);
   const [chips,setChips]=useState(()=>defaultChips('en')); const [input,setInput]=useState(''); const [typing,setTyping]=useState(false);
   const [listening,setListening]=useState(false); const [recState,setRecState]=useState('idle'); const [transcript,setTranscript]=useState(''); const [recSecs,setRecSecs]=useState(0); const [bars,setBars]=useState(()=>Array(24).fill(6)); const recStateRef=useRef('idle'); const finalRef=useRef(''); const timerRef=useRef(null); const mediaRef=useRef(null); const recModeRef=useRef('sr'); const noticeRef=useRef({key:'',at:0}); const [transcribing,setTranscribing]=useState(false); const [voiceReply,setVoiceReply]=useState(false);
-  const ctxRef=useRef({}); const lastCardsRef=useRef([]); const pendingRef=useRef(null); const boxRef=useRef(null); const recRef=useRef(null);
+  const ctxRef=useRef({}); const honorRef=useRef('Mam'); const lastCardsRef=useRef([]); const pendingRef=useRef(null); const boxRef=useRef(null); const recRef=useRef(null);
   // Follow site language: refresh greeting (if untouched) and chips on switch.
   useEffect(()=>{setChips(defaultChips(lang));setMsgs(ms=>(ms.length===1&&ms[0].from==='bot')?[{from:'bot',text:greeting(lang)}]:ms)},[lang]);
   useEffect(()=>{boxRef.current?.scrollTo({top:1e6,behavior:'smooth'})},[msgs,typing,open]);
@@ -153,7 +153,7 @@ export default function Iris(){
     const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang))||speechSynthesis.getVoices().find(x=>/female|zira|aria|samantha/i.test(x.name));
     if(v)u.voice=v;speechSynthesis.speak(u);
   };
-  const botSay=(text,extra={})=>{setMsgs(ms=>(ms.length&&ms[ms.length-1].from==='bot'&&ms[ms.length-1].text===text)?ms:[...ms,{from:'bot',text,...extra}]);if(extra.cards&&extra.cards.length)lastCardsRef.current=extra.cards;if(extra.chips)setChips(extra.chips);if(voiceReply)speak(text)};
+  const botSay=(raw,extra={})=>{const h=honorRef.current;const text=h==='Sir'?String(raw).replace(/\bMam\b/g,'Sir').replace(/ম্যাম/g,'স্যার'):raw;setMsgs(ms=>(ms.length&&ms[ms.length-1].from==='bot'&&ms[ms.length-1].text===text)?ms:[...ms,{from:'bot',text,...extra}]);if(extra.cards&&extra.cards.length)lastCardsRef.current=extra.cards;if(extra.chips)setChips(extra.chips);if(voiceReply)speak(text)};
   const askNext=(pend)=>{
     const miss=missingField(pend.data);
     if(miss){botSay(askText(lang,miss),{chips:miss==='area'?T(['Inside Dhaka','Outside Dhaka'],['ঢাকার ভিতরে','ঢাকার বাইরে']):[cancelChip(lang)]});return}
@@ -221,10 +221,24 @@ export default function Iris(){
         `কোন শাড়িটি অর্ডার করবেন, ম্যাম? 🌸 নিচে ছবি দেওয়া হলো — বলুন "প্রথমটি অর্ডার দিন", "এই ২টা অর্ডার দিন", অথবা নাম / এসকেইউ বললেই হবে 👇`),
         {cards:r.cards&&r.cards.length?r.cards:liveProducts().filter(p=>p.active!==false).slice(0,6),chips:T(['Order the first one','Order these 2','Show best sellers'],['প্রথমটি অর্ডার দিন','এই ২টা অর্ডার দিন','সেরা বিক্রিত শাড়ি দেখাও'])});return;
     }
-    const r=answer(t,ctxRef.current,lang);botSay(r.text,{cards:r.cards,chips:r.chips});
+    const r=answer(t,ctxRef.current,lang);
+    // RAG semantic search (Iris core): vector-ranked cards, hard budget/party filters.
+    if(/saree|শাড়ি|party|পার্টি|katan|কাতান|khaddi|খাদ্দি|budget|বাজেট|taka|টাকা|wife|স্ত্রী|gift|উপহার|wedding|বিয়ে|pic|ছবি|dekhao|দেখাও|show/.test(s)){
+      fetch('/api/iris',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({q:t,budget:ctxRef.current.budget||null,party:/party|পার্টি/.test(s)})})
+        .then(x=>x.ok?x.json():null).then(d=>{
+          const cards=d?.cards?.length?d.cards.map(c=>liveProducts().find(p=>String(p.id)===String(c.id))||c):r.cards;
+          botSay(r.text,{cards,chips:r.chips});
+        }).catch(()=>botSay(r.text,{cards:r.cards,chips:r.chips}));
+      return;
+    }
+    botSay(r.text,{cards:r.cards,chips:r.chips});
   };
   const send=(text)=>{
     const t=(text||input).trim(); if(!t)return;
+    // Dynamic honorific: wife/bou er jonno -> Sir; husband/jamai/nijer jonno (female buyer) -> Mam
+    if(/wife|bou|বউ|স্ত্রী|girlfriend|meye bondhu|মেয়ে বন্ধু|bon er jonno|বোনের জন্য|ma er jonno|মায়ের জন্য/i.test(t))honorRef.current='Sir';
+    else if(/husband|jamai|জামাই|স্বামী|nijer jonno|নিজের জন্য|ami (meye|mohila)|আমি (মেয়ে|মহিলা)/i.test(t))honorRef.current='Mam';
     setMsgs(m=>[...m,{from:'me',text:t}]); setInput(''); setTyping(true);
     const m=bnNum(t.toLowerCase()).match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hajar|হাজার|tk|taka|টাকা|৳|bdt)?/); if(m){let v=parseFloat(m[1].replace(/,/g,'')); if(m[2]==='k'||m[2]==='hajar'||m[2]==='হাজার')v*=1000; if(v>=300)ctxRef.current.budget=Math.round(v)}
     setTimeout(()=>{setTyping(false);handle(t)},500);
