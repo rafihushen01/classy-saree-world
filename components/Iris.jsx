@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {Sparkles,X,Send,Mic,Volume2,MessageCircle} from 'lucide-react';
+import {Sparkles,X,Send,Mic,Volume2,MessageCircle,Pause,Play,Trash2} from 'lucide-react';
 import products from '../data/products.json';
 import {createOrder,findOrders} from '../lib/csw-store';
 
@@ -101,7 +101,7 @@ export default function Iris(){
   const [open,setOpen]=useState(false);
   const [msgs,setMsgs]=useState([{from:'bot',text:`Assalamu alaikum, Mam. 🌸 I'm Iris, your Classy Saree World AI Agent. ${products.length} running imported sarees, COD all over Bangladesh. Ki dhoroner saree khujchen? Pochondo hole bolben "ei ta order diye deo" — ami-i order kore dibo.`}]);
   const [chips,setChips]=useState(CHIPS); const [input,setInput]=useState(''); const [typing,setTyping]=useState(false);
-  const [listening,setListening]=useState(false); const [voiceReply,setVoiceReply]=useState(false); const [lang,setLang]=useState('bn-BD');
+  const [listening,setListening]=useState(false); const [recState,setRecState]=useState('idle'); const [transcript,setTranscript]=useState(''); const [recSecs,setRecSecs]=useState(0); const [bars,setBars]=useState(()=>Array(24).fill(6)); const recStateRef=useRef('idle'); const finalRef=useRef(''); const timerRef=useRef(null); const [voiceReply,setVoiceReply]=useState(false); const [lang,setLang]=useState('bn-BD');
   const ctxRef=useRef({}); const lastCardsRef=useRef([]); const pendingRef=useRef(null); const boxRef=useRef(null); const recRef=useRef(null);
   useEffect(()=>{boxRef.current?.scrollTo({top:1e6,behavior:'smooth'})},[msgs,typing,open]);
   const speak=(text)=>{
@@ -175,16 +175,24 @@ export default function Iris(){
     const m=bnNum(t.toLowerCase()).match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hajar|tk|taka|৳|bdt)?/); if(m){let v=parseFloat(m[1].replace(/,/g,'')); if(m[2]==='k'||m[2]==='hajar')v*=1000; if(v>=300)ctxRef.current.budget=Math.round(v)}
     setTimeout(()=>{setTyping(false);handle(t)},500);
   };
-  const listen=()=>{
+  const setRec=(v)=>{recStateRef.current=v;setRecState(v);setListening(v==='recording')};
+  const stopTimer=()=>{if(timerRef.current){clearInterval(timerRef.current);timerRef.current=null}};
+  const startTimer=()=>{stopTimer();timerRef.current=setInterval(()=>{setRecSecs(x=>x+1);setBars(Array.from({length:24},(_,i)=>5+Math.round(Math.abs(Math.sin(Date.now()/180+i*0.9))*16+Math.random()*7)))},140)};
+  const startRec=()=>{
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){botSay(`Mam, ei browser-e voice input support kore na 🌸 Chrome-e try korun, othoba likhe bolun.`);return}
-    if(listening){recRef.current?.stop();setListening(false);return}
-    const r=new SR();recRef.current=r;r.lang=lang;r.interimResults=false;r.maxAlternatives=1;
-    r.onresult=(e)=>{setListening(false);send(e.results[0][0].transcript)};
-    r.onerror=()=>{setListening(false);botSay(`Mam, voice-ta clear shunte pelam na 🌸 Abar mic-e tap kore bolun — Bangla ba English, dutotei bujhbo.`)};
-    r.onend=()=>setListening(false);
-    setListening(true);try{r.start()}catch{setListening(false)}
+    const r=new SR();recRef.current=r;r.lang=lang;r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    r.onresult=(e)=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalRef.current=(finalRef.current+' '+t).trim();else interim+=t}setTranscript((finalRef.current+' '+interim).trim())};
+    r.onerror=(e)=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){cancelRec();botSay(`Mam, mic permission lagbe 🌸 Browser-e microphone allow kore abar try korun.`)}};
+    r.onend=()=>{if(recStateRef.current==='recording'){try{r.start()}catch{}}};
+    setRec('recording');startTimer();try{r.start()}catch{}
   };
+  const listen=()=>{finalRef.current='';setTranscript('');setRecSecs(0);startRec()};
+  const pauseRec=()=>{try{recRef.current?.stop()}catch{}stopTimer();setRec('paused')};
+  const resumeRec=()=>startRec();
+  const cancelRec=()=>{try{recRef.current?.stop()}catch{}stopTimer();finalRef.current='';setTranscript('');setRecSecs(0);setBars(Array(24).fill(6));setRec('idle')};
+  const sendVoice=()=>{const t=transcript.trim();if(!t)return;cancelRec();send(t)};
+  const mmss=(x)=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
   if(!open) return(<button className="iris-launch" onClick={()=>setOpen(true)} aria-label="Chat with Iris">
     <span style={{width:38,height:38,borderRadius:'50%',background:'linear-gradient(135deg,#e8c766,#a8841a)',display:'grid',placeItems:'center',color:'#1a1405'}}><Sparkles size={20}/></span>
     Ask Iris</button>);
@@ -220,10 +228,25 @@ export default function Iris(){
       {typing&&<div className="msg bot">Iris is typing…</div>}
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:4}}>{chips.map(c=><button key={c} className="chip" style={{fontSize:12.5,padding:'7px 13px'}} onClick={()=>send(c)}>{c}</button>)}</div>
     </div>
-    <div style={{padding:12,borderTop:'1px solid var(--line)',display:'flex',gap:8,alignItems:'center'}}>
-      <button className="iconbtn" onClick={listen} aria-label="Voice input Bangla English" title={`Voice input (${lang==='bn-BD'?'Bangla':'English'})`} style={listening?{background:'#c0392b',color:'#fff',borderColor:'#c0392b',animation:'pulseDot 1.2s infinite'}:{}}><Mic size={18}/></button>
-      <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder={listening?'Shunchi… bolun':'Bolun ba likhun — saree, order, track…'} style={{borderRadius:999,minWidth:0}}/>
-      <button className="iconbtn" style={{background:'var(--black)',color:'var(--gold2)'}} onClick={()=>send()} aria-label="Send"><Send size={18}/></button>
+    {recState!=='idle'&&transcript&&<div style={{padding:'8px 16px 0',fontSize:13.5,color:'#333',background:'#fff'}}><span style={{opacity:.55,fontWeight:700}}>Voice: </span>{transcript}</div>}
+    <div style={{padding:12,borderTop:'1px solid var(--line)',display:'flex',gap:8,alignItems:'center',background:recState!=='idle'?'#f0f2f5':'#fff'}}>
+      {recState==='idle'?<>
+      <button className="iconbtn" onClick={listen} aria-label="Voice record" title={`Voice record (${lang==='bn-BD'?'Bangla':'English'})`} style={{background:'#00a884',color:'#fff',borderColor:'#00a884',flex:'none'}}><Mic size={18}/></button>
+      <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Bolun ba likhun — saree, order, track…" style={{borderRadius:999,minWidth:0,flex:1}}/>
+      <button className="iconbtn" style={{background:input.trim()?'#00a884':'var(--black)',color:'#fff',flex:'none',opacity:input.trim()?1:.45}} onClick={()=>send()} aria-label="Send" disabled={!input.trim()}><Send size={18}/></button>
+      </>:<>
+      <button className="iconbtn" onClick={cancelRec} aria-label="Cancel recording" title="Cancel" style={{background:'#fff',color:'#c0392b',borderColor:'#ddd',flex:'none'}}><Trash2 size={18}/></button>
+      <div style={{flex:1,minWidth:0,display:'flex',alignItems:'center',gap:8,background:'#fff',borderRadius:999,padding:'8px 14px'}}>
+        <span style={{width:10,height:10,borderRadius:'50%',background:'#e53935',flex:'none',animation:recState==='recording'?'pulseDot 1s infinite':'none'}}/>
+        <span style={{fontVariantNumeric:'tabular-nums',fontWeight:800,fontSize:13.5,flex:'none'}}>{mmss(recSecs)}</span>
+        <span style={{flex:1,display:'flex',alignItems:'center',gap:2,height:28,overflow:'hidden'}}>{bars.map((h,i)=><span key={i} style={{width:3,height:h,borderRadius:3,background:recState==='recording'?'#00a884':'#b9c4c0',flex:'none',transition:'height .14s'}}/>)}</span>
+        <span style={{fontSize:11.5,opacity:.6,fontWeight:700,flex:'none'}}>{recState==='recording'?'Recording…':'Paused'}</span>
+      </div>
+      {recState==='recording'
+        ?<button className="iconbtn" onClick={pauseRec} aria-label="Pause recording" title="Pause" style={{background:'#fff',color:'#111',borderColor:'#ddd',flex:'none'}}><Pause size={18}/></button>
+        :<button className="iconbtn" onClick={resumeRec} aria-label="Resume recording" title="Resume" style={{background:'#fff',color:'#00a884',borderColor:'#ddd',flex:'none'}}><Play size={18}/></button>}
+      <button className="iconbtn" onClick={sendVoice} aria-label="Send voice message" title={transcript.trim()?'Send':'Bolun, tarpor send hobe'} disabled={!transcript.trim()} style={{background:transcript.trim()?'#00a884':'#b9c4c0',color:'#fff',borderColor:'transparent',flex:'none',opacity:transcript.trim()?1:.6}}><Send size={18}/></button>
+      </>}
     </div>
     <a href={waLink('Assalamu alaikum! I want to know about your sarees.')} target="_blank" rel="noreferrer" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,background:'#1faa55',color:'#fff',fontWeight:800,padding:13}}><MessageCircle size={18}/> Continue on WhatsApp</a>
   </div>);
