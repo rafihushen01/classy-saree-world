@@ -7,7 +7,7 @@ import {wa,COLLECTIONS} from '../lib/catalog';
 import dynamic from 'next/dynamic';
 import toast,{Toaster} from 'react-hot-toast';
 const Iris=dynamic(()=>import('./Iris'),{ssr:false});
-import {createOrder,getSettings} from '../lib/csw-store';
+import {createOrder,getSettings,getProducts} from '../lib/csw-store';
 import {useLang,tr,colName,setLang} from '../lib/lang';
 import {getSession,authRequest,signOut} from '../lib/auth';
 
@@ -41,6 +41,30 @@ export function ProductCard({p}){
       <div style={{fontSize:13.5,fontWeight:800,marginTop:5}}>{p.price?('৳'+Number(p.price).toLocaleString()+' · '+tr(lang,'COD','ক্যাশ অন ডেলিভারি')):tr(lang,'Price on request · COD','দাম জানতে যোগাযোগ করুন · ক্যাশ অন ডেলিভারি')}</div>
     </div>
   </article>);
+}
+
+
+const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u0980-\u09FF ]/g,' ').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){let cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]};
+function fuzzyScore(q,text){q=norm(q);text=norm(text);if(!q)return 0;if(text.includes(q))return 100-q.length;let score=0;for(const qt of q.split(' ')){let best=0;for(const tt of text.split(' ')){if(tt.startsWith(qt))best=Math.max(best,40);else if(tt.includes(qt))best=Math.max(best,30);else{const d=lev(qt,tt);if(d<=2)best=Math.max(best,24-d*6)}}score+=best}return score}
+function SearchBar({lang}){
+  const [open,setOpen]=useState(false);const [q,setQ]=useState('');const [hi,setHi]=useState(0);const [items,setItems]=useState([]);
+  useEffect(()=>{try{setItems(getProducts().filter(p=>p.active!==false))}catch{}},[open]);
+  const results=q.trim()?items.map(p=>({p,score:fuzzyScore(q,`${p.name} ${p.collection} ${p.color} ${p.sku}`)})).filter(x=>x.score>12).sort((a,b)=>b.score-a.score).slice(0,7).map(x=>x.p):items.slice(0,5);
+  const go=p=>{setOpen(false);window.location.href='/product/'+p.id};
+  return(<span style={{position:'relative',flex:'none'}}>
+    <button className="iconbtn searchbtn" onClick={()=>setOpen(o=>!o)} aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}><Search size={18}/></button>
+    {open&&<><span style={{position:'fixed',inset:0,zIndex:79}} onClick={()=>setOpen(false)}/>
+    <span style={{position:'absolute',right:0,top:'calc(100% + 10px)',zIndex:85,width:'min(430px,calc(100vw - 24px))',background:'#fff',border:'1px solid var(--line)',borderRadius:18,boxShadow:'0 24px 60px rgba(23,19,16,.24)',padding:12,display:'grid',gap:6}}>
+      <span style={{display:'flex',alignItems:'center',gap:8,border:'1.5px solid var(--ink)',borderRadius:12,padding:'4px 12px'}}><Search size={17}/><input autoFocus value={q} onChange={e=>{setQ(e.target.value);setHi(0)}} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setHi(h=>Math.min(results.length-1,h+1))}if(e.key==='ArrowUp'){e.preventDefault();setHi(h=>Math.max(0,h-1))}if(e.key==='Enter'&&results[hi])go(results[hi]);if(e.key==='Escape')setOpen(false)}} placeholder={tr(lang,'Search saree, colour, collection, SKU…','শাড়ি, রং, কালেকশন, SKU খুঁজুন…')} style={{border:'none',outline:'none',flex:1,padding:'10px 0',fontSize:15,background:'transparent'}}/></span>
+      {!q&&<small style={{color:'var(--muted)',fontWeight:800,letterSpacing:'.08em',textTransform:'uppercase',padding:'4px 6px 0'}}>{tr(lang,'Popular now','জনপ্রিয়')}</small>}
+      {results.length?results.map((p,i)=><button key={p.id} onMouseEnter={()=>setHi(i)} onClick={()=>go(p)} style={{display:'flex',gap:12,alignItems:'center',textAlign:'left',padding:8,borderRadius:12,background:i===hi?'var(--cream)':'transparent',border:'none',cursor:'pointer'}}>
+        <img src={p.img} alt="" style={{width:44,height:56,objectFit:'cover',objectPosition:'center 18%',borderRadius:8,flex:'none'}}/>
+        <span style={{flex:1,minWidth:0}}><b style={{display:'block',fontSize:14.5}}>{prodName(lang,p)}</b><small style={{color:'var(--muted)'}}>{colName(lang,p.collection)} · {colorName(lang,p.color)} · {p.sku}</small></span>
+        <b style={{fontSize:13.5}}>{p.price?'৳'+Number(p.price).toLocaleString():''}</b></button>)
+      :<span style={{padding:14,color:'var(--muted)'}}>{tr(lang,'No match — try a colour or collection.','মিল পাওয়া যায়নি — রং বা কালেকশন লিখুন।')}</span>}
+    </span></>}
+  </span>);
 }
 
 export default function Chrome({children}){
@@ -78,12 +102,12 @@ export default function Chrome({children}){
       <span><span className="serif brandname" style={{display:'block',fontSize:19,whiteSpace:'nowrap',fontWeight:700,lineHeight:1.05}}>Classy Saree World</span>
       <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>{tr(lang,'Stay stylish · Stay new','স্টাইলিশ থাকুন · নতুন থাকুন')}</span></span></Link>
     <nav className="mainnav">
-      <Link href="/#shop">{tr(lang,'Shop','শপ')}</Link><Link href="/#collections">{tr(lang,'Collections','কালেকশন')}</Link><Link href="/#wholesale">{tr(lang,'Wholesale','পাইকারি')}</Link>
+      <Link href="/#shop">{tr(lang,'Shop','শপ')}</Link>
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
-      <Link className="iconbtn searchbtn" href="/#shop" aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}><Search size={18}/></Link>
+      <SearchBar lang={lang}/>
       <a className="iconbtn" href="/wishlist" aria-label={tr(lang,'Wishlist','পছন্দের তালিকা')} style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
-      <a className="iconbtn ordersbtn" href="/orders" aria-label={tr(lang,'My Orders','আমার অর্ডার')} title={tr(lang,'My Orders','আমার অর্ডার')}><Package size={19} strokeWidth={2.1}/></a>
+      <a className="iconbtn" href="/orders" aria-label={tr(lang,'My Orders','আমার অর্ডার')} title={tr(lang,'My Orders','আমার অর্ডার')}><Package size={19} strokeWidth={2.1}/></a>
       <span style={{position:'relative',flex:'none'}}>
         <button className="iconbtn" onClick={()=>setProfileOpen(o=>!o)} aria-label={tr(lang,'Profile','প্রোফাইল')} aria-haspopup="menu" aria-expanded={profileOpen} title={session?session.name:tr(lang,'Sign in','সাইন ইন')}>
           <CircleUserRound size={20} color={session?'var(--gold)':'currentColor'}/>{session?.role==='admin'&&<span className="cartcount" style={{background:'var(--gold)',color:'#171310'}}>A</span>}</button>
@@ -94,8 +118,7 @@ export default function Chrome({children}){
             {session.role==='admin'
               ?<a role="menuitem" href="/admin" style={{display:'flex',gap:10,alignItems:'center',padding:'11px 12px',borderRadius:12,background:'var(--black)',color:'#fff',fontWeight:800}}><LayoutDashboard size={17}/>{tr(lang,'Open dashboard','ড্যাশবোর্ড খুলুন')}</a>
               :<><a role="menuitem" href="/profile" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My profile','আমার প্রোফাইল')}</a>
-                <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
-                <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a></>}
+</>}
             <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
             <a role="menuitem" href="/track" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
             <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a>
@@ -112,7 +135,6 @@ export default function Chrome({children}){
         </span></>}
       </span>
       <button className="iconbtn" onClick={()=>setCartOpen(true)} aria-label={tr(lang,'Shopping bag','কেনাকাটার ব্যাগ')}><ShoppingBag size={18}/>{count>0&&<span className="cartcount">{count}</span>}</button>
-      <a className="btn btn-black ordernow" style={{padding:'10px 18px'}} href={wa(tr(lang,'Assalamu alaikum! I want to order a saree.','আসসালামু আলাইকুম! আমি একটি শাড়ি অর্ডার করতে চাই।'))} target="_blank" rel="noreferrer"><MessageCircle size={16}/> {tr(lang,'Order Now','এখনই অর্ডার করুন')}</a>
     </div>
   </div></header>
 
