@@ -4,7 +4,7 @@ import {Printer,Download,MessageCircle,ArrowLeft} from 'lucide-react';
 import {findOrders,orderTotals,fmtTk,getSettings} from '../../../lib/csw-store';
 
 export default function Invoice({params}){
-  const [o,setO]=useState(undefined);const st=getSettings();
+  const [o,setO]=useState(undefined);const st=getSettings();const isNew=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('new')==='1';
   useEffect(()=>{setO(findOrders(decodeURIComponent(params.id))[0]||null)},[params.id]);
   const download=()=>{if(!o)return;const t=orderTotals(o);
     const rows=o.items.map(i=>`<tr><td>${i.name}<br><small>${i.sku} · ${i.color||''}</small></td><td>${i.qty}</td><td>${i.price!=null?'৳'+Number(i.price).toLocaleString():'Price on request'}</td><td>${i.price!=null?'৳'+(i.price*i.qty).toLocaleString():'—'}</td></tr>`).join('');
@@ -17,7 +17,7 @@ export default function Invoice({params}){
   const t=orderTotals(o);
   return(<main className="wrap" style={{padding:'36px 24px 90px',maxWidth:860}}>
     <style>{`@media print{.no-print{display:none!important}body{padding:0!important}.announce,.sitehead,footer,.mobilenav,.iris-launch{display:none!important}main{padding:0!important}}`}</style>
-    <div className="no-print" style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:22}}>
+    {isNew&&<div className="no-print" style={{background:'#eaf7ee',border:'1px solid #bfe6cc',padding:'16px 20px',marginBottom:18,fontWeight:700,lineHeight:1.6}}>🎉 Order placed successfully! Apnar invoice automatically generate hoye geche — print, save PDF othoba download kore rakhun. Phone number ba Order ID diye jekono somoy track korte parben.</div>}<div className="no-print" style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:22}}>
       <a className="btn btn-line" href={`/track?q=${o.id}`}><ArrowLeft size={16}/> Track Order</a>
       <button className="btn btn-black" onClick={()=>window.print()}><Printer size={16}/> Print / Save PDF</button>
       <button className="btn btn-line" onClick={download}><Download size={16}/> Download Invoice</button>

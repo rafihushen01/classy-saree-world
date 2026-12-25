@@ -185,6 +185,27 @@ export default function Admin(){
         <label>Hero title<input value={content.heroTitle} onChange={e=>saveContent({...content,heroTitle:e.target.value})}/></label>
         <label>Hero text<textarea rows={3} value={content.heroText} onChange={e=>saveContent({...content,heroText:e.target.value})} style={{width:'100%',padding:14,border:'1px solid var(--line)',borderRadius:14,fontFamily:'inherit'}}/></label>
         <label>Announcement<input value={content.announcement} onChange={e=>saveContent({...content,announcement:e.target.value})}/></label>
+        <h4 className="serif" style={{fontSize:19,marginTop:10}}>Hero banners — image / text / order / active</h4>
+        <p style={{color:'var(--muted)',fontSize:13.5,lineHeight:1.6}}>Home banner slider ekhan thekei control hobe. Image upload ba path/URL, title, subtitle, link, order number, active on/off — sob save hoye live site-e jabe.</p>
+        {[...(content.banners||[])].sort((a,b)=>(a.order||0)-(b.order||0)).map(b=>{const upd=patch=>saveContent({...content,banners:(content.banners||[]).map(x=>x.id===b.id?{...x,...patch}:x)});return(
+        <div key={b.id} style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14,opacity:b.active===false?.55:1}}>
+          <img src={b.img} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'top',background:'var(--cream)'}}/>
+          <div style={{display:'grid',gap:10}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10}}>
+              <label>Banner title<input value={b.title||''} onChange={e=>upd({title:e.target.value})}/></label>
+              <label>Subtitle<input value={b.subtitle||''} onChange={e=>upd({subtitle:e.target.value})}/></label>
+              <label>Link<input value={b.link||'#shop'} onChange={e=>upd({link:e.target.value})} placeholder="#shop / #wholesale / URL"/></label>
+              <label>Order<input type="number" value={b.order||1} onChange={e=>upd({order:Number(e.target.value)})}/></label>
+            </div>
+            <label>Image path / URL<input value={String(b.img||'').startsWith('data:')?'':(b.img||'')} placeholder="/products/saree-01.jpg or https://…" onChange={e=>upd({img:e.target.value})}/></label>
+            <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
+              <label style={{display:'inline-flex',gap:8,alignItems:'center',textTransform:'none',letterSpacing:0,fontSize:14}}><input type="checkbox" style={{width:'auto'}} checked={b.active!==false} onChange={e=>upd({active:e.target.checked})}/> Active</label>
+              <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}>Upload image<input type="file" accept="image/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,1200/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);upd({img:c.toDataURL('image/jpeg',.82)})};img.src=URL.createObjectURL(f)}}/></label>
+              <button className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5}} onClick={()=>saveContent({...content,banners:(content.banners||[]).filter(x=>x.id!==b.id)})}>Delete banner</button>
+            </div>
+          </div>
+        </div>)})}
+        <div><button className="btn btn-line" onClick={()=>saveContent({...content,banners:[...(content.banners||[]),{id:'b'+Date.now(),img:'/products/saree-01.jpg',title:'New banner',subtitle:'',link:'#shop',order:(content.banners||[]).length+1,active:true}]})}>+ Add banner</button></div>
         <h4 className="serif" style={{fontSize:19,marginTop:6}}>Stats — flipping numbers</h4>
         {(content.stats||[]).map((s,i)=>(<div key={i} style={{display:'grid',gridTemplateColumns:'1fr 2fr auto',gap:10,alignItems:'end'}}>
           <label>Value<input value={s.value} onChange={e=>{const stats=[...content.stats];stats[i]={...s,value:e.target.value};saveContent({...content,stats})}}/></label>

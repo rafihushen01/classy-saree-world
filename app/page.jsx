@@ -37,12 +37,13 @@ export default function Home(){
   const [q,setQ]=useState('');const [col,setCol]=useState('All');const [sort,setSort]=useState('new');
   const [showAll,setShowAll]=useState(false);const [playing,setPlaying]=useState(null);const [heroIdx,setHeroIdx]=useState(0);
   const touchX=useRef(null);const [lead,setLead]=useState({name:'',phone:'',shop:'',qty:''});const [leadDone,setLeadDone]=useState(false);
-  useEffect(()=>{const t=setInterval(()=>setHeroIdx(i=>(i+1)%4),4500);return()=>clearInterval(t)},[]);
+  const banners=((content?.banners?.length?content.banners:[]).filter(b=>b.active!==false&&b.img).sort((a,b)=>(a.order||0)-(b.order||0)));const heroList=banners.length?banners:[{img:'/brand/hero.jpg',title:'',subtitle:''}];
+  useEffect(()=>{const t=setInterval(()=>setHeroIdx(i=>(i+1)%heroList.length),4500);return()=>clearInterval(t)},[heroList.length]);
   const filtered=useMemo(()=>{let a=products.filter(p=>(col==='All'||p.collection===col)&&(p.name+' '+p.sku+' '+p.collection+' '+p.color).toLowerCase().includes(q.toLowerCase()));
     if(sort==='stock')a=[...a].sort((x,y)=>y.stock-x.stock);if(sort==='name')a=[...a].sort((x,y)=>x.collection.localeCompare(y.collection));
     return a},[q,col,sort]);
   const shown=showAll?filtered:filtered.slice(0,24);
-  const heroImgs=['/brand/hero.jpg','/products/saree-50.jpg','/products/saree-46.jpg','/products/saree-59.jpg'];
+  
   const submitLead=(e)=>{e.preventDefault();
     try{const all=JSON.parse(localStorage.getItem('csw-leads')||'[]');all.unshift({...lead,at:new Date().toISOString()});localStorage.setItem('csw-leads',JSON.stringify(all));fetch('https://classy-saree-world-api.rafikhan.workers.dev/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(all[0])}).catch(()=>{})}catch{}
     setLeadDone(true);};
@@ -61,11 +62,11 @@ export default function Home(){
       </div>
 
     </div>
-    <div className="hero-img" onTouchStart={e=>touchX.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-(touchX.current??0);if(Math.abs(dx)>40)setHeroIdx(i=>(i+(dx<0?1:heroImgs.length-1))%heroImgs.length)}}>
-      {heroImgs.map((src,i)=><img key={src} src={src} alt="Classy Saree World imported saree" className={i===heroIdx?'on':''} draggable={false}/>)}
-      <button aria-label="Previous banner" onClick={()=>setHeroIdx(i=>(i+heroImgs.length-1)%heroImgs.length)} style={{position:'absolute',left:14,top:'50%',transform:'translateY(-50%)',width:40,height:40,borderRadius:'50%',border:'1px solid rgba(255,255,255,.5)',background:'rgba(0,0,0,.45)',color:'#fff',fontSize:20,display:'grid',placeItems:'center',zIndex:3}}>‹</button>
-      <button aria-label="Next banner" onClick={()=>setHeroIdx(i=>(i+1)%heroImgs.length)} style={{position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',width:40,height:40,borderRadius:'50%',border:'1px solid rgba(255,255,255,.5)',background:'rgba(0,0,0,.45)',color:'#fff',fontSize:20,display:'grid',placeItems:'center',zIndex:3}}>›</button>
-      <div className="hero-dots">{heroImgs.map((_,i)=><button key={i} aria-label={`Hero ${i+1}`} className={i===heroIdx?'on':''} onClick={()=>setHeroIdx(i)}/>)}</div>
+    <div className="hero-img" onTouchStart={e=>touchX.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-(touchX.current??0);if(Math.abs(dx)>40)setHeroIdx(i=>(i+(dx<0?1:heroList.length-1))%heroList.length)}}>
+      {heroList.map((b,i)=><img key={b.id||i} src={b.img} alt={b.title||'Classy Saree World imported saree'} className={i===heroIdx%heroList.length?'on':''} draggable={false}/>)}{(heroList[heroIdx%heroList.length]?.title)&&<a href={heroList[heroIdx%heroList.length].link||'#shop'} style={{position:'absolute',left:0,right:0,bottom:0,zIndex:2,padding:'54px 22px 38px',color:'#fff',background:'linear-gradient(transparent,rgba(16,13,10,.82))'}}><span className="serif" style={{display:'block',fontSize:'clamp(24px,3.4vw,38px)',fontWeight:700,lineHeight:1.15}}>{heroList[heroIdx%heroList.length].title}</span>{heroList[heroIdx%heroList.length].subtitle&&<span style={{display:'block',marginTop:6,fontSize:14,opacity:.88}}>{heroList[heroIdx%heroList.length].subtitle}</span>}</a>}
+      <button aria-label="Previous banner" onClick={()=>setHeroIdx(i=>(i+heroList.length-1)%heroList.length)} style={{position:'absolute',left:14,top:'50%',transform:'translateY(-50%)',width:40,height:40,borderRadius:'50%',border:'1px solid rgba(255,255,255,.5)',background:'rgba(0,0,0,.45)',color:'#fff',fontSize:20,display:'grid',placeItems:'center',zIndex:3}}>‹</button>
+      <button aria-label="Next banner" onClick={()=>setHeroIdx(i=>(i+1)%heroList.length)} style={{position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',width:40,height:40,borderRadius:'50%',border:'1px solid rgba(255,255,255,.5)',background:'rgba(0,0,0,.45)',color:'#fff',fontSize:20,display:'grid',placeItems:'center',zIndex:3}}>›</button>
+      <div className="hero-dots">{heroList.map((_,i)=><button key={i} aria-label={`Banner ${i+1}`} className={i===heroIdx%heroList.length?'on':''} onClick={()=>setHeroIdx(i)}/>)}</div>
     </div>
   </section>
 

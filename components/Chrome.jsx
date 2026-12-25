@@ -45,7 +45,7 @@ export default function Chrome({children}){
   const count=cart.reduce((a,c)=>a+c.qty,0);
   const placeOrder=(e)=>{e.preventDefault();
     const order=createOrder({...form,items:cart,source:'Website'});
-    setPlaced(order);setCart([]);setCheckout(false);setCartOpen(false);};
+    setPlaced(order);setCart([]);setCheckout(false);setCartOpen(false);setTimeout(()=>{window.location.href=`/invoice/${order.id}?new=1`},1800);};
 
   if(isAdmin)return <ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}>{children}</ShopCtx.Provider>;
 
@@ -132,9 +132,9 @@ export default function Chrome({children}){
   {placed&&<><div className="overlay" onClick={()=>setPlaced(null)}/><div className="modal"><div className="modal-card" style={{maxWidth:520,padding:38,textAlign:'center'}}>
     <PackageCheck size={50} color="var(--gold)" style={{margin:'0 auto'}}/>
     <h3 style={{fontSize:29,margin:'16px 0 10px'}}>Order placed, {placed.name.split(' ')[0]}!</h3>
-    <p style={{color:'var(--muted)',lineHeight:1.7}}>Order <b>{placed.id}</b> received. We'll call/WhatsApp <b>{placed.phone}</b> to confirm delivery. Pay cash when your saree arrives.</p>
+    <p style={{color:'var(--muted)',lineHeight:1.7}}>Order <b>{placed.id}</b> received. Apnar invoice automatically ready — ekhoni khulchi… We'll call/WhatsApp <b>{placed.phone}</b> to confirm delivery. Pay cash when your saree arrives.</p>
     <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap',marginTop:22}}>
-    <a className="btn btn-black" href={`/invoice/${placed.id}`}>Invoice / Print</a>
+    <a className="btn btn-black" href={`/invoice/${placed.id}?new=1`}>View Invoice Now</a>
     <a className="btn btn-line" href={`/track?q=${placed.id}`}>Track Order</a>
     <a className="btn btn-wa" target="_blank" rel="noreferrer" href={wa(`Assalamu alaikum! I just placed COD order ${placed.id}.`)}><MessageCircle size={17}/> WhatsApp</a></div>
     <div><button className="btn btn-line" style={{marginTop:13}} onClick={()=>setPlaced(null)}>Continue Shopping</button></div>
