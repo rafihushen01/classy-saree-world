@@ -1,5 +1,5 @@
 'use client';
-import {createContext,useContext,useEffect,useState} from 'react';
+import {createContext,useContext,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,Package,CircleUserRound,LayoutDashboard,LogOut} from 'lucide-react';
@@ -48,14 +48,17 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u0
 const lev=(a,b)=>{const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){let cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]};
 function fuzzyScore(q,text){q=norm(q);text=norm(text);if(!q)return 0;if(text.includes(q))return 100-q.length;let score=0;for(const qt of q.split(' ')){let best=0;for(const tt of text.split(' ')){if(tt.startsWith(qt))best=Math.max(best,40);else if(tt.includes(qt))best=Math.max(best,30);else{const d=lev(qt,tt);if(d<=2)best=Math.max(best,24-d*6)}}score+=best}return score}
 function SearchBar({lang}){
-  const [open,setOpen]=useState(false);const [q,setQ]=useState('');const [hi,setHi]=useState(0);const [items,setItems]=useState([]);
+  const [open,setOpen]=useState(false);const [expanded,setExpanded]=useState(false);const [q,setQ]=useState('');const [hi,setHi]=useState(0);const [items,setItems]=useState([]);const inputRef=useRef(null);
   useEffect(()=>{try{setItems(getProducts().filter(p=>p.active!==false))}catch{}},[open]);
+  useEffect(()=>{if(expanded)inputRef.current?.focus()},[expanded]);
   const results=q.trim()?items.map(p=>({p,score:fuzzyScore(q,`${p.name} ${p.collection} ${p.color} ${p.sku}`)})).filter(x=>x.score>12).sort((a,b)=>b.score-a.score).slice(0,7).map(x=>x.p):items.slice(0,5);
-  const go=p=>{setOpen(false);window.location.href='/product/'+p.id};
-  return(<span className="searchwrap" style={{position:'relative'}}>
-    <span className="searchbar"><Search size={16}/><input value={q} onFocus={()=>setOpen(true)} onChange={e=>{setQ(e.target.value);setHi(0);setOpen(true)}} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setHi(h=>Math.min(results.length-1,h+1))}if(e.key==='ArrowUp'){e.preventDefault();setHi(h=>Math.max(0,h-1))}if(e.key==='Enter'&&results[hi])go(results[hi]);if(e.key==='Escape')setOpen(false)}} placeholder={tr(lang,'Search saree…','শাড়ি খুঁজুন…')} aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}/></span>
-    {open&&<><span style={{position:'fixed',inset:0,zIndex:79}} onClick={()=>setOpen(false)}/>
-    <span style={{position:'absolute',right:0,top:'calc(100% + 10px)',zIndex:85,width:'min(430px,calc(100vw - 24px))',background:'#fff',border:'1px solid var(--line)',borderRadius:18,boxShadow:'0 24px 60px rgba(23,19,16,.24)',padding:12,display:'grid',gap:6}}>      {!q&&<small style={{color:'var(--muted)',fontWeight:800,letterSpacing:'.08em',textTransform:'uppercase',padding:'4px 6px 0'}}>{tr(lang,'Popular now','জনপ্রিয়')}</small>}
+  const close=()=>{setOpen(false);setExpanded(false)};
+  const go=p=>{close();window.location.href='/product/'+p.id};
+  return(<span className={`searchwrap${expanded?' expanded':''}`} style={{position:'relative'}}>
+    <button type="button" className="iconbtn search-toggle" onClick={()=>{setExpanded(true);setOpen(true)}} aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')} aria-expanded={expanded}><Search size={18}/></button>
+    <span className="searchbar"><Search size={16} className="searchbar-icon"/><input ref={inputRef} value={q} onFocus={()=>setOpen(true)} onChange={e=>{setQ(e.target.value);setHi(0);setOpen(true)}} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setHi(h=>Math.min(results.length-1,h+1))}if(e.key==='ArrowUp'){e.preventDefault();setHi(h=>Math.max(0,h-1))}if(e.key==='Enter'&&results[hi])go(results[hi]);if(e.key==='Escape')close()}} placeholder={tr(lang,'Search saree…','শাড়ি খুঁজুন…')} aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}/>{expanded&&<button type="button" className="search-close" onClick={close} aria-label={tr(lang,'Close search','সার্চ বন্ধ করুন')}><X size={17}/></button>}</span>
+    {open&&<><span style={{position:'fixed',inset:0,zIndex:79}} onClick={close}/>
+    <span className="search-results" style={{position:'absolute',right:0,top:'calc(100% + 10px)',zIndex:85,width:'min(430px,calc(100vw - 24px))',background:'#fff',border:'1px solid var(--line)',borderRadius:18,boxShadow:'0 24px 60px rgba(23,19,16,.24)',padding:12,display:'grid',gap:6}}>      {!q&&<small style={{color:'var(--muted)',fontWeight:800,letterSpacing:'.08em',textTransform:'uppercase',padding:'4px 6px 0'}}>{tr(lang,'Popular now','জনপ্রিয়')}</small>}
       {results.length?results.map((p,i)=><button key={p.id} onMouseEnter={()=>setHi(i)} onClick={()=>go(p)} style={{display:'flex',gap:12,alignItems:'center',textAlign:'left',padding:8,borderRadius:12,background:i===hi?'var(--cream)':'transparent',border:'none',cursor:'pointer'}}>
         <img src={p.img} alt="" style={{width:44,height:56,objectFit:'cover',objectPosition:'center 18%',borderRadius:8,flex:'none'}}/>
         <span style={{flex:1,minWidth:0}}><b style={{display:'block',fontSize:14.5}}>{prodName(lang,p)}</b><small style={{color:'var(--muted)'}}>{colName(lang,p.collection)} · {colorName(lang,p.color)} · {p.sku}</small></span>
