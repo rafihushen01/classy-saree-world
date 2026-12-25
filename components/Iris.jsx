@@ -20,8 +20,7 @@ const areaLabel=(lang,a)=>a==='Inside Dhaka'?tr(lang,'Inside Dhaka','ঢাক�
 function answer(q,ctx={},lang=getLang()){
   const T=(en,bn)=>tr(lang,en,bn);
   const s=String(q).toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
-  try{const adm=JSON.parse(localStorage.getItem('csw-products')||'null');if(adm)products.forEach(p=>{const a=adm.find(x=>x.id===p.id);if(a){p.price=(a.price==null||a.price==='')?p.price:Number(a.price);p.active=a.active!==false}})}catch{}
-  const ACT=products.filter(p=>p.active!==false);const byCol=(c)=>ACT.filter(p=>p.collection.toLowerCase().includes(c));const priced=ACT.filter(p=>p.price!=null&&p.price!=='');const within=(amt)=>priced.filter(p=>Number(p.price)<=amt).sort((a,b)=>Number(b.price)-Number(a.price));const closestAbove=(amt)=>priced.filter(p=>Number(p.price)>amt).sort((a,b)=>Number(a.price)-Number(b.price));
+  const ACT=liveProducts().filter(p=>p.active!==false);const byCol=(c)=>ACT.filter(p=>p.collection.toLowerCase().includes(c));const priced=ACT.filter(p=>p.price!=null&&p.price!=='');const within=(amt)=>priced.filter(p=>Number(p.price)<=amt).sort((a,b)=>Number(b.price)-Number(a.price));const closestAbove=(amt)=>priced.filter(p=>Number(p.price)>amt).sort((a,b)=>Number(a.price)-Number(b.price));
   const GUIDE=T('\n\nTell me — who is it for, and what is the occasion? I will suggest the perfect one. 🌸','\n\nবলুন তো — কার জন্য কিনছেন, আর অনুষ্ঠানটি কী? সেই অনুযায়ী সেরাটি সাজিয়ে দিচ্ছি। 🌸');
   const R=(text,cards,chips)=>({text:(text.includes('Tell me —')||text.includes('বলুন তো'))?text:text+GUIDE,cards:cards||[],chips:chips||defaultChips(lang).slice(0,4)});
   const parseAmt=(t)=>{const m=t.match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hajar|হাজার|tk|taka|টাকা|৳|bdt)?/);if(!m)return null;let v=parseFloat(m[1].replace(/,/g,''));if(m[2]==='k'||m[2]==='hajar'||m[2]==='হাজার')v*=1000;return v>=300?Math.round(v):null};
@@ -67,7 +66,7 @@ function answer(q,ctx={},lang=getLang()){
   if(/exchange|return|refund|change|বদল|ফেরত/.test(s)) return R(T(`If a saree does not feel right, talk to us — a recent customer shared that we happily exchanged her saree. That is the Classy promise. 💛 Message us on WhatsApp with your order details.`,
     `শাড়িটি মনমতো না হলে আমাদের জানান — সম্প্রতি এক ক্রেতা জানিয়েছেন, আমরা খুশি হয়ে তাঁর শাড়ি বদলে দিয়েছি। এটাই আমাদের প্রতিশ্রুতি। 💛 অর্ডারের বিবরণসহ হোয়াটসঅ্যাপে বার্তা দিন।`));
   if(/price|dam|দাম|কত|taka|টাকা|cost|pic|photo|dekhao|show|ছবি|দেখাও|saree|শাড়ি/.test(s)){
-    const hits=ACT.filter(p=>(p.name+' '+p.collection+' '+p.color+' '+p.sku).toLowerCase().split(/[\s&]+/).some(w=>w.length>3&&s.includes(w)));
+    const hits=ACT.filter(p=>(p.name+' '+p.collection+' '+p.color+' '+p.sku+' '+(p.description||'')+' '+(p.fabric||'')).toLowerCase().split(/[\s&]+/).some(w=>w.length>3&&s.includes(w)));
     const cards=hits.length?hits.slice(0,10):[...byCol('budget'),...byCol('boutique party').slice(0,4)];
     return R(T(`Product pictures below 👇 Tap a card for full details. Prices are on the cards — Cash on Delivery all over Bangladesh.`,`পণ্যের ছবি নিচে দেওয়া হলো 👇 পুরো বিবরণের জন্য কার্ডে চাপ দিন। দাম কার্ডেই দেওয়া আছে — সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।`),cards,T(['Show more sarees','Suggest by budget','How do I order?','Wholesale price?'],['আরও শাড়ি দেখাও','বাজেট অনুযায়ী সাজাও','অর্ডার কীভাবে করব?','পাইকারি দাম কত?']));
   }
