@@ -36,15 +36,15 @@ label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:upperca
 .pcard:hover .ph img{transform:scale(1.06)}
 .pcard .quick{position:absolute;left:0;right:0;bottom:0;background:rgba(16,13,10,.92);color:#fff;text-align:center;padding:13px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;transform:translateY(101%);transition:.35s}
 .pcard:hover .quick{transform:none}
-.badge{position:absolute;top:12px;left:12px;background:#fff;color:var(--ink);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px}
+.badge{position:absolute;top:10px;left:10px;background:#fff;color:var(--ink);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:99px;line-height:1.4}
 .pmeta{padding:14px 2px 0;text-align:left}
 .pmeta .col{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .pmeta h3{font-size:18px;margin:5px 0 4px;line-height:1.25}
 .pmeta .sub{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
 /* hero */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;min-height:min(82vh,760px);background:var(--ivory)}
+.hero{display:block;width:100%;background:#171310}
 .hero-copy{display:flex;flex-direction:column;justify-content:center;padding:64px 24px 64px max(24px,calc((100vw - 1320px)/2 + 24px))}
-.hero-img{position:relative;overflow:hidden;min-height:420px;background:#171310}
+.hero-img{position:relative;overflow:hidden;width:100%;height:calc(100svh - 76px);min-height:540px;background:#171310}
 .hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:0;transition:opacity 1.2s ease-in-out;will-change:opacity}
 .hero-img img.on{opacity:1;z-index:2}.hero-img img.prev{opacity:1;z-index:1}
 .hero-dots{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
@@ -96,7 +96,7 @@ td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 @media(max-width:1024px){.pgrid{grid-template-columns:repeat(3,1fr)}.colgrid{grid-template-columns:repeat(3,1fr)}.pdp{gap:34px}}
 @media(max-width:860px){
  .mainnav{display:none}.wrap{padding:0 16px}.headrow{padding:10px 16px}
- .hero{grid-template-columns:1fr;min-height:0}.hero-copy{padding:42px 16px 34px;order:2}.hero-img{order:1;min-height:0;aspect-ratio:4/5}
+ .hero-img{height:calc(100svh - 132px);min-height:480px}
  .pdp{grid-template-columns:1fr;gap:26px;padding-bottom:110px}.gallery{position:static}
  .stickybuy{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:65;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px}
  .stickybuy .btn{flex:1;padding:15px 8px}
@@ -156,7 +156,7 @@ footer a{position:relative;z-index:1}
  .iris-launch{bottom:78px;padding:8px 14px 8px 8px;font-size:14px}
  main.wrap{padding:30px 16px 90px!important}
  .pgrid{gap:22px 10px}
- .badge{top:8px;left:8px;font-size:9.5px;padding:5px 7px}
+ .badge{top:7px;left:7px;font-size:8.5px;padding:2px 6px}
  .wishbtn{width:36px;height:36px;top:8px!important;right:8px!important}
 }
 @media(max-width:380px){

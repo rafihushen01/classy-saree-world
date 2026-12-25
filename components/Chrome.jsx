@@ -16,7 +16,7 @@ export const useShop=()=>useContext(ShopCtx);
 // Product name / colour / badge in Bangla script (shared with page + ProductView)
 const NAME_BN={'Boutique Party Saree':'বুটিক পার্টি শাড়ি','Katan Gadwal Saree':'কাতান গাদোয়াল শাড়ি','Boutique Khaddi Saree':'বুটিক খাদ্দি শাড়ি','Premium Imported Saree':'প্রিমিয়াম ইমপোর্টেড শাড়ি','Budget Party Saree':'বাজেট পার্টি শাড়ি','Wedding & Festive Saree':'বিয়ে ও উৎসবের শাড়ি'};
 const COLOR_BN={'Amber Orange':'অ্যাম্বার কমলা','Crimson Red':'গাঢ় লাল','Emerald Green':'পান্না সবুজ','Golden Yellow':'সোনালি হলুদ','Royal Blue':'রয়্যাল নীল','Royal Purple':'রয়্যাল বেগুনি','Sky Blue':'আকাশি নীল','Teal':'টিল'};
-const BADGE_BN={'New Arrival':'নতুন এসেছে','Best Seller':'সবচেয়ে বেশি বিক্রিত','Wholesale Available':'পাইকারি পাওয়া যায়'};
+const BADGE_BN={'New':'নতুন','New Arrival':'নতুন','Best Seller':'সবচেয়ে বেশি বিক্রিত','Wholesale Available':'পাইকারি পাওয়া যায়'};
 export const prodName=(lang,p)=>lang==='bn'?(NAME_BN[p?.name]||p?.name):p?.name;
 export const colorName=(lang,c)=>lang==='bn'?(COLOR_BN[c]||c):c;
 export const badgeName=(lang,b)=>lang==='bn'?(BADGE_BN[b]||b):b;

@@ -21,7 +21,7 @@ export default function Admin(){
   const [q,setQ]=useState('');const [sideOpen,setSideOpen]=useState(false);const [featQ,setFeatQ]=useState('');const [pins,setPins]=useState(['orders','products','content']);const [upMsg,setUpMsg]=useState('');const [statusF,setStatusF]=useState('All');const [selOrder,setSelOrder]=useState(null);
   const [prods,setProds]=useState(productsData);const [revs,setRevs]=useState(DEFAULT_REVIEWS);const [content,setContent]=useState(DEFAULT_CONTENT);
   const [settings,setSettings]=useState(DEFAULT_SETTINGS);const [coupons,setCoupons]=useState(DEFAULT_COUPONS);const [users,setUsers]=useState(DEFAULT_USERS);
-  const [pf,setPf]=useState({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',stock:10,badge:'',price:'',active:true});const [pfFile,setPfFile]=useState(null);const [pfPreview,setPfPreview]=useState('');const [bannerDraft,setBannerDraft]=useState(null);const [visitDraft,setVisitDraft]=useState(null);const [visitFile,setVisitFile]=useState(null);const [visitPreview,setVisitPreview]=useState('');const [bannerFiles,setBannerFiles]=useState({});const [bannerPreviews,setBannerPreviews]=useState({});const [saving,setSaving]=useState(false);
+  const [pf,setPf]=useState({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',stock:10,badge:'',price:'',active:true});const [pfFile,setPfFile]=useState(null);const [pfPreview,setPfPreview]=useState('');const [bannerDraft,setBannerDraft]=useState(null);const [visitDraft,setVisitDraft]=useState(null);const [edDraft,setEdDraft]=useState(null);const [edFile,setEdFile]=useState(null);const [edPreview,setEdPreview]=useState('');const [visitFile,setVisitFile]=useState(null);const [visitPreview,setVisitPreview]=useState('');const [bannerFiles,setBannerFiles]=useState({});const [bannerPreviews,setBannerPreviews]=useState({});const [saving,setSaving]=useState(false);
   const [rf,setRf]=useState({id:null,name:'',area:'',text:'',real:false});
   const [cf,setCf]=useState({id:null,code:'',type:'percent',value:10,active:true,note:''});
   const [uf,setUf]=useState({id:null,name:'',email:'',role:'Order Manager',active:true});
@@ -251,6 +251,29 @@ export default function Admin(){
         <button className="btn btn-gold" disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let banners=[...(bannerDraft||content.banners||[])];
           for(const b of banners){if(bannerFiles[b.id]){const u=await uploadImage(bannerFiles[b.id],'classy-saree-world/banners');if(!u){setSaving(false);return}b.img=u}}
           saveContent({...content,banners});setBannerDraft(null);setBannerFiles({});setBannerPreviews({});setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save banners','ব্যানার সংরক্ষণ করুন')}</button></div>
+        <h4 className="serif" style={{fontSize:19,marginTop:10}}>{tr(lang,'Festive banner — image / text','উৎসবের ব্যানার — ছবি / লেখা')}</h4>
+        {(()=>{const v=edDraft||content.editorial||{};const upd=patch=>setEdDraft({...v,...patch});return(
+        <div style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14}}>
+          <img src={edPreview||v.img||'/products/saree-48.jpg'} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'top',background:'var(--cream)'}}/>
+          <div style={{display:'grid',gap:10}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10}}>
+              <label>Eyebrow<input value={v.eyebrow||''} onChange={e=>upd({eyebrow:e.target.value})}/></label>
+              <label>Eyebrow (বাংলা)<input value={v.eyebrowBn||''} onChange={e=>upd({eyebrowBn:e.target.value})}/></label>
+              <label>Title<input value={v.title||''} onChange={e=>upd({title:e.target.value})}/></label>
+              <label>Title (বাংলা)<input value={v.titleBn||''} onChange={e=>upd({titleBn:e.target.value})}/></label>
+              <label>Button<input value={v.button||''} onChange={e=>upd({button:e.target.value})}/></label>
+              <label>Button (বাংলা)<input value={v.buttonBn||''} onChange={e=>upd({buttonBn:e.target.value})}/></label>
+              <label>Collection<select value={v.collection||'Wedding & Festive'} onChange={e=>upd({collection:e.target.value})}>{COLS.map(c=><option key={c} value={c}>{colName(lang,c)}</option>)}</select></label>
+            </div>
+            <label>Image path / URL<input value={edPreview?'':(v.img||'')} onChange={e=>{setEdFile(null);setEdPreview('');upd({img:e.target.value})}}/></label>
+            <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+              <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}><ImagePlus size={15}/> {tr(lang,'Choose image','ছবি বেছে নিন')}<input type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setEdDraft(v);setEdFile(f);setEdPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
+              <button className="btn btn-gold" style={{padding:'9px 16px',fontSize:12.5}} disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let editorial={...v};
+                if(edFile){const u=await uploadImage(edFile,'classy-saree-world/banners');if(!u){setSaving(false);return}editorial.img=u}
+                saveContent({...content,editorial});setEdDraft(null);setEdFile(null);setEdPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save festive banner','উৎসবের ব্যানার সংরক্ষণ করুন')}</button>
+            </div>
+          </div>
+        </div>)})()}
         <h4 className="serif" style={{fontSize:19,marginTop:10}}>{tr(lang,'Visit Us — image / text','আসুন — ছবি / লেখা')}</h4>
         {(()=>{const v=visitDraft||content.visit||{};const upd=patch=>setVisitDraft({...v,...patch});return(
         <div style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14}}>

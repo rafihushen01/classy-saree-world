@@ -65,7 +65,7 @@ export default function Home(){
   const heroEyebrow=lang==='bn'?'আসল ইমপোর্টেড শাড়ি · ১৯০ হাজার সদস্যের পরিবার':(content?.heroEyebrow||'Authentic Imported Sarees · 190K+ Community');
   const heroText=lang==='bn'?'বুটিক পার্টি, কাতান গাদোয়াল ও খাদ্দি। খুচরা ও পাইকারি, সারা দেশে ক্যাশ অন ডেলিভারি।':(content?.heroText||'Boutique party, katan gadwal & khaddi. Retail & wholesale, cash on delivery nationwide.');
   const banner=heroList[heroIdx%heroList.length];
-  const visit=content?.visit||{};const visitImg=visit.img||'/products/saree-46.jpg';
+  const visit=content?.visit||{};const editorial=content?.editorial||{};const visitImg=visit.img||'/products/saree-46.jpg';
   const bannerTitle=banner?.title&&(lang==='en'||/[\u0980-\u09FF]/.test(banner.title))?banner.title:'';
   const bannerSub=bannerTitle&&banner?.subtitle&&(lang==='en'||/[\u0980-\u09FF]/.test(banner.subtitle))?banner.subtitle:'';
   // Known reviews render bilingually; unknown admin reviews show as entered
@@ -84,18 +84,8 @@ export default function Home(){
   return(<main>
   {/* HERO — editorial split, big-brand */}
   <section className="hero">
-    <div className="hero-copy">
-      <div className="eyebrow">{heroEyebrow}</div>
-      <h1 style={{fontSize:'clamp(42px,5.6vw,72px)',lineHeight:1.04,margin:'20px 0'}}>{lang==='bn'?<>চলতি<br/><em style={{color:'var(--maroon)'}}>কালেকশন</em></>:<>The Running<br/><em style={{color:'var(--maroon)'}}>Collection</em></>}</h1>
-      <p style={{fontSize:17,lineHeight:1.7,maxWidth:480,color:'var(--muted)'}}>{heroText}</p>
-      <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:32}}>
-        <a href="#shop" className="btn btn-black">{tr(lang,`Shop ${products.length} Sarees`,`${products.length}টি শাড়ি দেখুন`)}</a>
-        <a href="#wholesale" className="btn btn-line">{tr(lang,'Wholesale','পাইকারি')}</a>
-      </div>
-
-    </div>
     <div className="hero-img" onTouchStart={e=>touchX.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-(touchX.current??0);if(Math.abs(dx)>40)goHero(heroIdx+(dx<0?1:-1))}}>
-      {heroList.map((b,i)=><img key={b.id||i} src={b.img} alt={tr(lang,'Classy Saree World imported saree','ক্লাসি শাড়ি ওয়ার্ল্ডের ইমপোর্টেড শাড়ি')} className={i===heroIdx%heroList.length?'on':i===heroPrev?'prev':''} draggable={false} loading={i===0?'eager':'lazy'} fetchPriority={i===0?'high':'low'} decoding="async"/>)}{bannerTitle&&<a href={banner.link||'#shop'} style={{position:'absolute',left:0,right:0,bottom:0,zIndex:2,padding:'54px 22px 38px',color:'#fff',background:'linear-gradient(transparent,rgba(16,13,10,.82))'}}><span className="serif" style={{display:'block',fontSize:'clamp(24px,3.4vw,38px)',fontWeight:700,lineHeight:1.15}}>{bannerTitle}</span>{bannerSub&&<span style={{display:'block',marginTop:6,fontSize:14,opacity:.88}}>{bannerSub}</span>}</a>}
+      {heroList.map((b,i)=><img key={b.id||i} src={b.img} alt={tr(lang,'Classy Saree World imported saree','ক্লাসি শাড়ি ওয়ার্ল্ডের ইমপোর্টেড শাড়ি')} className={i===heroIdx%heroList.length?'on':i===heroPrev?'prev':''} draggable={false} loading={i===0?'eager':'lazy'} fetchPriority={i===0?'high':'low'} decoding="async"/>)}
       <button aria-label={tr(lang,'Previous banner','আগের ব্যানার')} onClick={()=>goHero(heroIdx-1)} style={{position:'absolute',left:14,top:'50%',transform:'translateY(-50%)',width:40,height:40,borderRadius:'50%',border:'1px solid rgba(255,255,255,.5)',background:'rgba(0,0,0,.45)',color:'#fff',fontSize:20,display:'grid',placeItems:'center',zIndex:3}}>‹</button>
       <button aria-label={tr(lang,'Next banner','পরের ব্যানার')} onClick={()=>goHero(heroIdx+1)} style={{position:'absolute',right:14,top:'50%',transform:'translateY(-50%)',width:40,height:40,borderRadius:'50%',border:'1px solid rgba(255,255,255,.5)',background:'rgba(0,0,0,.45)',color:'#fff',fontSize:20,display:'grid',placeItems:'center',zIndex:3}}>›</button>
       <div className="hero-dots">{heroList.map((_,i)=><button key={i} aria-label={`${tr(lang,'Banner','ব্যানার')} ${i+1}`} className={i===heroIdx%heroList.length?'on':''} onClick={()=>goHero(i)}/>)}</div>
@@ -170,12 +160,12 @@ export default function Home(){
 
   {/* EDITORIAL BANNER */}
   <section style={{position:'relative',overflow:'hidden'}}>
-    <img loading="lazy" decoding="async" src="/products/saree-48.jpg" alt={tr(lang,'Classy Saree World festive collection','ক্লাসি শাড়ি ওয়ার্ল্ডের উৎসবের কালেকশন')} style={{width:'100%',height:'min(62vh,560px)',minHeight:380,objectFit:'cover',objectPosition:'top center'}}/>
+    <img loading="lazy" decoding="async" src={editorial.img||'/products/saree-48.jpg'} alt={tr(lang,'Classy Saree World festive collection','ক্লাসি শাড়ি ওয়ার্ল্ডের উৎসবের কালেকশন')} style={{width:'100%',height:'min(62vh,560px)',minHeight:380,objectFit:'cover',objectPosition:'top center'}}/>
     <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,rgba(16,13,10,.78),rgba(16,13,10,.15) 60%,transparent)',display:'flex',alignItems:'center'}}>
       <div className="wrap" style={{color:'#fff',width:'100%'}}>
-        <div className="eyebrow" style={{color:'var(--gold2)'}}>{colName(lang,'Wedding & Festive')}</div>
-        <h2 style={{fontSize:'clamp(34px,5vw,58px)',lineHeight:1.08,margin:'16px 0',maxWidth:560}}>{lang==='bn'?<>স্মরণীয় দিনের<br/>সাজ</>:<>Dress for the day<br/>everyone remembers</>}</h2>
-        <button className="btn btn-white" onClick={()=>pickCol('Wedding & Festive')}>{tr(lang,'Shop Festive','উৎসবের শাড়ি কিনুন')}</button>
+        <div className="eyebrow" style={{color:'var(--gold2)'}}>{tr(lang,editorial.eyebrow||'Wedding & Festive',editorial.eyebrowBn||editorial.eyebrow||'বিয়ে ও উৎসব')}</div>
+        <h2 style={{fontSize:'clamp(34px,5vw,58px)',lineHeight:1.08,margin:'16px 0',maxWidth:560}}>{tr(lang,editorial.title||'Dress for the day everyone remembers',editorial.titleBn||editorial.title||'স্মরণীয় দিনের সাজ')}</h2>
+        <button className="btn btn-white" onClick={()=>pickCol(editorial.collection||'Wedding & Festive')}>{tr(lang,editorial.button||'Shop Festive',editorial.buttonBn||editorial.button||'উৎসবের শাড়ি কিনুন')}</button>
       </div>
     </div>
   </section>
