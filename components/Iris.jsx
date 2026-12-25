@@ -21,7 +21,7 @@ function answer(q,ctx={},lang=getLang()){
   const T=(en,bn)=>tr(lang,en,bn);
   const s=String(q).toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
   const ACT=liveProducts().filter(p=>p.active!==false);const byCol=(c)=>ACT.filter(p=>p.collection.toLowerCase().includes(c));const priced=ACT.filter(p=>p.price!=null&&p.price!=='');const within=(amt)=>priced.filter(p=>Number(p.price)<=amt).sort((a,b)=>Number(b.price)-Number(a.price));const closestAbove=(amt)=>priced.filter(p=>Number(p.price)>amt).sort((a,b)=>Number(a.price)-Number(b.price));
-  const GUIDE=T('\n\nTell me — who is it for, and what is the occasion? I will suggest the perfect one. 🌸','\n\nবলুন তো — কার জন্য কিনছেন, আর অনুষ্ঠানটি কী? সেই অনুযায়ী সেরাটি সাজিয়ে দিচ্ছি। 🌸');
+  const H=ctx.honor==='Sir'?T('Sir','স্যার'):T('Mam','ম্যাম');const GUIDE=T(`\n\nTell me, ${H} — who is it for, and what is the occasion? I will suggest the perfect one. 🌸`,`\n\nবলুন তো, ${H} — কার জন্য কিনছেন, আর অনুষ্ঠানটি কী? সেই অনুযায়ী সেরাটি সাজিয়ে দিচ্ছি। 🌸`);
   const R=(text,cards,chips)=>({text:(text.includes('Tell me —')||text.includes('বলুন তো'))?text:text+GUIDE,cards:cards||[],chips:chips||defaultChips(lang).slice(0,4)});
   const parseAmt=(t)=>{const m=t.match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hajar|হাজার|tk|taka|টাকা|৳|bdt)?/);if(!m)return null;let v=parseFloat(m[1].replace(/,/g,''));if(m[2]==='k'||m[2]==='hajar'||m[2]==='হাজার')v*=1000;return v>=300?Math.round(v):null};
   const budgetAmt=parseAmt(s);
@@ -237,8 +237,8 @@ export default function Iris(){
   const send=(text)=>{
     const t=(text||input).trim(); if(!t)return;
     // Dynamic honorific: wife/bou er jonno -> Sir; husband/jamai/nijer jonno (female buyer) -> Mam
-    if(/wife|bou|বউ|স্ত্রী|girlfriend|meye bondhu|মেয়ে বন্ধু|bon er jonno|বোনের জন্য|ma er jonno|মায়ের জন্য/i.test(t))honorRef.current='Sir';
-    else if(/husband|jamai|জামাই|স্বামী|nijer jonno|নিজের জন্য|ami (meye|mohila)|আমি (মেয়ে|মহিলা)/i.test(t))honorRef.current='Mam';
+    if(/wife|bou|বউ|স্ত্রী|girlfriend|meye bondhu|মেয়ে বন্ধু|bon er jonno|বোনের জন্য|ma er jonno|মায়ের জন্য/i.test(t))honorRef.current='Sir';ctxRef.current.honor='Sir';
+    else if(/husband|jamai|জামাই|স্বামী|nijer jonno|নিজের জন্য|ami (meye|mohila)|আমি (মেয়ে|মহিলা)/i.test(t))honorRef.current='Mam';ctxRef.current.honor='Mam';
     setMsgs(m=>[...m,{from:'me',text:t}]); setInput(''); setTyping(true);
     const m=bnNum(t.toLowerCase()).match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hajar|হাজার|tk|taka|টাকা|৳|bdt)?/); if(m){let v=parseFloat(m[1].replace(/,/g,'')); if(m[2]==='k'||m[2]==='hajar'||m[2]==='হাজার')v*=1000; if(v>=300)ctxRef.current.budget=Math.round(v)}
     setTimeout(()=>{setTyping(false);handle(t)},500);
