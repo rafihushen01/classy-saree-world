@@ -2,7 +2,7 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,ClipboardList} from 'lucide-react';
+import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,Package} from 'lucide-react';
 import {wa,COLLECTIONS} from '../lib/catalog';
 import Iris from './Iris';
 import {createOrder,getSettings} from '../lib/csw-store';
@@ -53,7 +53,7 @@ export default function Chrome({children}){
   <div className="announce">Cash on Delivery all over Bangladesh · Retail &amp; Wholesale · Mirpur 10 Showroom</div>
   <header className="sitehead"><div className="headrow">
     <Link href="/" style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}>
-      <img src="/brand/logo.jpg" alt="Classy Saree World" style={{width:50,height:50,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)',flex:'none'}}/>
+      <img className="brandlogo" src="/brand/logo.jpg" alt="Classy Saree World" style={{width:50,height:50,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)',flex:'none'}}/>
       <span><span className="serif brandname" style={{display:'block',fontSize:21,whiteSpace:'nowrap',fontWeight:700,lineHeight:1.05}}>Classy Saree World</span>
       <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>Stay stylish · Stay new</span></span></Link>
     <nav className="mainnav">
@@ -61,9 +61,9 @@ export default function Chrome({children}){
       <Link href="/#wholesale">Wholesale</Link><a href="/wishlist">Wishlist</a><a href="/orders">My Orders</a><a href="/track">Track Order</a>
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
-      <Link className="iconbtn" href="/#shop" aria-label="Search sarees"><Search size={18}/></Link>
+      <Link className="iconbtn searchbtn" href="/#shop" aria-label="Search sarees"><Search size={18}/></Link>
       <a className="iconbtn" href="/wishlist" aria-label="Wishlist" style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
-      <a className="iconbtn" href="/orders" aria-label="My Orders"><ClipboardList size={18}/></a>
+      <a className="iconbtn" href="/orders" aria-label="My Orders" title="My Orders"><Package size={19} strokeWidth={2.1}/></a>
       <button className="iconbtn" onClick={()=>setCartOpen(true)} aria-label="Shopping bag"><ShoppingBag size={18}/>{count>0&&<span className="cartcount">{count}</span>}</button>
       <a className="btn btn-black ordernow" style={{padding:'12px 22px'}} href={wa('Assalamu alaikum! I want to order a saree.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Order Now</a>
     </div>
@@ -93,7 +93,7 @@ export default function Chrome({children}){
     <Link href="/"><Home size={20}/>Home</Link>
     <Link href="/#shop"><LayoutGrid size={20}/>Shop</Link>
     <a href="/wishlist" style={{position:'relative'}}><Heart size={20} fill={wish.length?'#9b1b30':'none'} color={wish.length?'#9b1b30':'currentColor'}/>Wishlist{wish.length>0&&<span className="cartcount" style={{top:0,right:'18%'}}>{wish.length}</span>}</a>
-    <a href="/orders"><ClipboardList size={20}/>Orders</a>
+    <a href="/orders"><Package size={21} strokeWidth={2.1}/>Orders</a>
     <button onClick={()=>setCartOpen(true)} style={{position:'relative'}}><ShoppingBag size={20}/>Bag{count>0&&<span className="cartcount" style={{top:0,right:'22%'}}>{count}</span>}</button>
   </nav>}
 

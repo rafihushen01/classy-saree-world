@@ -134,3 +134,34 @@ td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 footer a{position:relative;z-index:1}
 @media(max-width:860px){footer{padding-bottom:170px!important}}
+
+/* mobile responsive polish 2026-12-25 */
+@media(max-width:640px){
+ .announce{font-size:10px;letter-spacing:.12em;padding:8px 10px;line-height:1.5}
+ .headrow{gap:8px;padding:9px 12px}
+ .brandlogo{width:38px!important;height:38px!important}
+ .brandname{font-size:15px!important}
+ .headacts{gap:6px!important}
+ .headacts .iconbtn{width:37px;height:37px}
+ .searchbtn{display:none!important}
+ .hero-copy{padding:30px 16px 36px}
+ .hero-copy h1{font-size:38px!important}
+ .hero-copy .btn{flex:1;padding:14px 10px}
+ .promise{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 16px;font-size:11px;text-align:center}
+ section.wrap{padding:44px 16px!important}
+ #wholesale,#showroom{grid-template-columns:1fr!important;gap:28px!important}
+ .dragrail{padding:6px 16px 18px}
+ .dragcard{flex-basis:68vw}
+ .mobilenav a,.mobilenav button{font-size:10.5px;min-width:0}
+ .drawer{padding:20px 16px}
+ .iris-launch{bottom:78px;padding:8px 14px 8px 8px;font-size:14px}
+ main.wrap{padding:30px 16px 90px!important}
+ .pgrid{gap:22px 10px}
+ .badge{top:8px;left:8px;font-size:9.5px;padding:5px 7px}
+ .wishbtn{width:36px;height:36px;top:8px!important;right:8px!important}
+}
+@media(max-width:380px){
+ .brandname{font-size:13.5px!important}
+ .headacts .iconbtn{width:34px;height:34px}
+ .brandlogo{width:34px!important;height:34px!important}
+}
