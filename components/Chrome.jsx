@@ -2,7 +2,7 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck} from 'lucide-react';
+import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,ClipboardList} from 'lucide-react';
 import {wa,COLLECTIONS} from '../lib/catalog';
 import Iris from './Iris';
 import {createOrder,getSettings} from '../lib/csw-store';
@@ -18,9 +18,9 @@ export function ProductCard({p}){
         {p.badge&&<span className="badge">{p.badge}</span>}
         <span className="quick">View Details</span></div>
     </Link>
-    <button className="iconbtn" aria-label="Wishlist" onClick={()=>toggleWish(p.id)}
-      style={{position:'relative',float:'right',marginTop:-56,marginRight:10,zIndex:2,color:wish.includes(p.id)?'#9b1b30':'inherit'}}>
-      <Heart size={17} fill={wish.includes(p.id)?'#9b1b30':'none'}/></button>
+    <button className={`iconbtn wishbtn ${wish.includes(p.id)?'on':''}`} aria-label="Wishlist" aria-pressed={wish.includes(p.id)} onClick={()=>toggleWish(p.id)}
+      style={{position:'relative',float:'right',marginTop:-56,marginRight:10,zIndex:2}}>
+      <span className="heartwrap"><Heart size={17} className="heart-outline"/><Heart size={17} className="heart-fill" fill="#9b1b30" color="#9b1b30"/></span></button>
     <div className="pmeta">
       <div className="col">{p.collection}</div>
       <Link href={`/product/${p.id}`}><h3>{p.name}</h3></Link>
@@ -58,10 +58,12 @@ export default function Chrome({children}){
       <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>Stay stylish · Stay new</span></span></Link>
     <nav className="mainnav">
       <Link href="/#shop">Shop</Link><Link href="/#collections">Collections</Link><Link href="/#videos">Videos</Link>
-      <Link href="/#wholesale">Wholesale</Link><Link href="/track">Track Order</Link><Link href="/#showroom">Showroom</Link>
+      <Link href="/#wholesale">Wholesale</Link><a href="/wishlist">Wishlist</a><a href="/orders">My Orders</a><a href="/track">Track Order</a>
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
       <Link className="iconbtn" href="/#shop" aria-label="Search sarees"><Search size={18}/></Link>
+      <a className="iconbtn" href="/wishlist" aria-label="Wishlist" style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
+      <a className="iconbtn" href="/orders" aria-label="My Orders"><ClipboardList size={18}/></a>
       <button className="iconbtn" onClick={()=>setCartOpen(true)} aria-label="Shopping bag"><ShoppingBag size={18}/>{count>0&&<span className="cartcount">{count}</span>}</button>
       <a className="btn btn-black ordernow" style={{padding:'12px 22px'}} href={wa('Assalamu alaikum! I want to order a saree.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Order Now</a>
     </div>
@@ -77,8 +79,8 @@ export default function Chrome({children}){
       <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Collections</h4>
         {COLLECTIONS.slice(1).map(c=><Link key={c} href="/#shop" style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5}}>{c}</Link>)}</div>
       <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Customer Care</h4>
-        {[['Track your order','/track'],['Cash on Delivery','/#shop'],['Wholesale enquiry','/#wholesale'],['Customer reviews','/#reviews'],['Showroom & directions','/#showroom'],['Watch our videos','/#videos']].map(([t,h])=>
-        <Link key={t} href={h} style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5}}>{t}</Link>)}</div>
+        {[['Track your order','/track'],['My Orders','/orders'],['My Wishlist','/wishlist'],['Cash on Delivery','/#shop'],['Wholesale enquiry','/#wholesale'],['Customer reviews','/#reviews'],['Showroom & directions','/#showroom'],['Watch our videos','/#videos']].map(([t,h])=>
+        <a key={t} href={h} style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5,padding:'4px 0'}}>{t}</a>)}</div>
       <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Contact</h4>
         <p style={{opacity:.85,lineHeight:1.85,fontSize:14.5}}>Mirpur 10 Metro Station, Pillar 242,<br/>BFC Restaurant Building, Lift 12, Dhaka<br/>Mobile: 01726-245057<br/>WhatsApp: +880 1334-996622</p>
         <a href="https://www.facebook.com/Classysareeworld" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800,display:'inline-block',marginTop:10}}>Facebook · 190K followers →</a></div>
@@ -90,7 +92,8 @@ export default function Chrome({children}){
   {!isPdp&&<nav className="mobilenav">
     <Link href="/"><Home size={20}/>Home</Link>
     <Link href="/#shop"><LayoutGrid size={20}/>Shop</Link>
-    <a href={wa('Assalamu alaikum! I want to order a saree.')} target="_blank" rel="noreferrer"><MessageCircle size={20}/>WhatsApp</a>
+    <a href="/wishlist" style={{position:'relative'}}><Heart size={20} fill={wish.length?'#9b1b30':'none'} color={wish.length?'#9b1b30':'currentColor'}/>Wishlist{wish.length>0&&<span className="cartcount" style={{top:0,right:'18%'}}>{wish.length}</span>}</a>
+    <a href="/orders"><ClipboardList size={20}/>Orders</a>
     <button onClick={()=>setCartOpen(true)} style={{position:'relative'}}><ShoppingBag size={20}/>Bag{count>0&&<span className="cartcount" style={{top:0,right:'22%'}}>{count}</span>}</button>
   </nav>}
 
@@ -102,7 +105,7 @@ export default function Chrome({children}){
       <div key={i.id} style={{display:'flex',gap:14,padding:'16px 0',borderBottom:'1px solid var(--line)'}}>
         <Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><img src={i.img} alt={i.name} style={{width:72,height:96,objectFit:'cover',objectPosition:'top'}}/></Link>
         <div style={{flex:1,minWidth:0}}><Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><b>{i.name}</b></Link>
-          <div style={{fontSize:13,color:'var(--muted)',marginTop:2}}>{i.sku} · {i.color} · Price on confirmation</div>
+          <div style={{fontSize:13,color:'var(--muted)',marginTop:2}}>{i.sku} · {i.color} · {i.price?'৳'+Number(i.price).toLocaleString():'Price on request'}</div>
           <div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}>
             <button className="iconbtn" style={{width:34,height:34}} aria-label="Decrease" onClick={()=>setCart(c=>c.map(x=>x.id===i.id?{...x,qty:Math.max(1,x.qty-1)}:x))}><Minus size={15}/></button>
             <b>{i.qty}</b>
@@ -110,7 +113,7 @@ export default function Chrome({children}){
             <button className="iconbtn" style={{width:34,height:34,color:'#9b1b30'}} aria-label="Remove" onClick={()=>setCart(c=>c.filter(x=>x.id!==i.id))}><Trash2 size={15}/></button>
           </div></div></div>))}
     {!checkout?<>
-      <p style={{color:'var(--muted)',lineHeight:1.65,margin:'18px 0',fontSize:14.5}}>Total price confirmed on WhatsApp before dispatch. Delivery charge depends on your district. Pay cash on delivery — no advance.</p>
+      <p style={{color:'var(--muted)',lineHeight:1.65,margin:'18px 0',fontSize:14.5}}>Subtotal: ৳{cart.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0).toLocaleString()} + delivery charge by district. Pay cash on delivery — no advance.</p>
       <button className="btn btn-black" style={{width:'100%'}} onClick={()=>setCheckout(true)}>Place Cash-on-Delivery Order</button>
       <a className="btn btn-wa" style={{width:'100%',marginTop:11}} target="_blank" rel="noreferrer"
         href={wa('Assalamu alaikum! I want to order:\n'+cart.map(i=>`• ${i.name} (${i.sku}) x${i.qty}`).join('\n'))}><MessageCircle size={17}/> Order via WhatsApp</a></>:
@@ -129,7 +132,7 @@ export default function Chrome({children}){
   {placed&&<><div className="overlay" onClick={()=>setPlaced(null)}/><div className="modal"><div className="modal-card" style={{maxWidth:520,padding:38,textAlign:'center'}}>
     <PackageCheck size={50} color="var(--gold)" style={{margin:'0 auto'}}/>
     <h3 style={{fontSize:29,margin:'16px 0 10px'}}>Order placed, {placed.name.split(' ')[0]}!</h3>
-    <p style={{color:'var(--muted)',lineHeight:1.7}}>Order <b>{placed.id}</b> received. We'll call/WhatsApp <b>{placed.phone}</b> to confirm price &amp; delivery. Pay cash when your saree arrives.</p>
+    <p style={{color:'var(--muted)',lineHeight:1.7}}>Order <b>{placed.id}</b> received. We'll call/WhatsApp <b>{placed.phone}</b> to confirm delivery. Pay cash when your saree arrives.</p>
     <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap',marginTop:22}}>
     <a className="btn btn-black" href={`/invoice/${placed.id}`}>Invoice / Print</a>
     <a className="btn btn-line" href={`/track?q=${placed.id}`}>Track Order</a>

@@ -121,3 +121,13 @@ td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 .dragcard:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 24px 48px rgba(60,40,5,.16)}
 .dragcard img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block}
 .countnum{font-variant-numeric:tabular-nums}
+/* wishlist heart: gradual fill */
+.wishbtn{color:inherit}
+.heartwrap{position:relative;width:20px;height:20px;display:grid;place-items:center}
+.heartwrap svg{position:absolute;inset:0;margin:auto;transition:color .3s}
+.heart-fill{clip-path:inset(100% 0 0 0);transition:clip-path .55s cubic-bezier(.22,1,.36,1)}
+.wishbtn.on{color:#9b1b30;border-color:#e8b7bf;background:#fdf2f3}
+.wishbtn.on .heart-fill{clip-path:inset(0 0 0 0)}
+.wishbtn.on .heartwrap{animation:heartPop .55s cubic-bezier(.22,1,.36,1)}
+.wishbtn:active .heartwrap{transform:scale(.82)}
+@keyframes heartPop{0%{transform:scale(1)}35%{transform:scale(1.35)}60%{transform:scale(.92)}100%{transform:scale(1)}}

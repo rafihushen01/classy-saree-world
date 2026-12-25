@@ -50,7 +50,7 @@ function TrackInner(){
         <a className="btn btn-wa" target="_blank" rel="noreferrer" href={`https://wa.me/${st.whatsapp}?text=${encodeURIComponent('Assalamu alaikum! Amar order '+o.id+' er update chai.')}`}><MessageCircle size={16}/> WhatsApp Update</a>
       </div>
     </article>)})}
-    <p style={{color:'var(--muted)',fontSize:13.5,marginTop:30,lineHeight:1.75,display:'flex',gap:8}}><PackageCheck size={17} style={{flex:'none',marginTop:2}}/> Cash on Delivery all over Bangladesh. Price final confirmation WhatsApp-e hobe dispatch-er age.</p>
+    <p style={{color:'var(--muted)',fontSize:13.5,marginTop:30,lineHeight:1.75,display:'flex',gap:8}}><PackageCheck size={17} style={{flex:'none',marginTop:2}}/> Cash on Delivery all over Bangladesh — pay the invoice total when your saree arrives.</p>
   </main>);
 }
 export default function Track(){return(<Suspense><TrackInner/></Suspense>)}

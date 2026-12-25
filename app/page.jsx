@@ -33,7 +33,7 @@ function FlipNum({value}){ // Shukran-style smooth count-up: 0 -> value, easeOut
 
 export default function Home(){
   const [products,setProducts]=useState(seedProducts);const [reviews,setReviews]=useState(null);const [content,setContent]=useState(null);
-  useEffect(()=>{setProducts(getProducts().filter(p=>p.active!==false));setReviews(getReviews());setContent(getContent())},[]);
+  useEffect(()=>{const load=()=>{setProducts(getProducts().filter(p=>p.active!==false));setReviews(getReviews());setContent(getContent())};load();window.addEventListener('csw-synced',load);return()=>window.removeEventListener('csw-synced',load)},[]);
   const [q,setQ]=useState('');const [col,setCol]=useState('All');const [sort,setSort]=useState('new');
   const [showAll,setShowAll]=useState(false);const [playing,setPlaying]=useState(null);const [heroIdx,setHeroIdx]=useState(0);
   const touchX=useRef(null);const [lead,setLead]=useState({name:'',phone:'',shop:'',qty:''});const [leadDone,setLeadDone]=useState(false);
@@ -44,7 +44,7 @@ export default function Home(){
   const shown=showAll?filtered:filtered.slice(0,24);
   const heroImgs=['/brand/hero.jpg','/products/saree-50.jpg','/products/saree-46.jpg','/products/saree-59.jpg'];
   const submitLead=(e)=>{e.preventDefault();
-    try{const all=JSON.parse(localStorage.getItem('csw-leads')||'[]');all.unshift({...lead,at:new Date().toISOString()});localStorage.setItem('csw-leads',JSON.stringify(all))}catch{}
+    try{const all=JSON.parse(localStorage.getItem('csw-leads')||'[]');all.unshift({...lead,at:new Date().toISOString()});localStorage.setItem('csw-leads',JSON.stringify(all));fetch('https://classy-saree-world-api.rafikhan.workers.dev/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(all[0])}).catch(()=>{})}catch{}
     setLeadDone(true);};
   const pickCol=(c)=>{setCol(c);setShowAll(false);document.getElementById('shop')?.scrollIntoView({behavior:'smooth'})};
 
@@ -108,7 +108,7 @@ export default function Home(){
         <a key={id} href={`/product/${id}`} className="dragcard">
           <img src={p.img} alt={p.name} loading="lazy" draggable={false}/>
           <span style={{display:'block',padding:'14px 16px'}}><span className="serif" style={{display:'block',fontSize:18,fontWeight:700}}>{p.name}</span>
-          <span style={{fontSize:12.5,color:'var(--muted)',fontWeight:700}}>{p.sku} · {p.collection} · Price on WhatsApp</span></span>
+          <span style={{fontSize:12.5,color:'var(--muted)',fontWeight:700}}>{p.sku} · {p.collection} · {p.price?'৳'+Number(p.price).toLocaleString():'Price on request'}</span></span>
         </a>)})}
     </div>
   </section>
@@ -118,7 +118,7 @@ export default function Home(){
     <div style={{display:'flex',alignItems:'end',justifyContent:'space-between',gap:18,flexWrap:'wrap',marginBottom:26}}>
       <div><div className="eyebrow">Running Collection</div>
       <h2 style={{fontSize:'clamp(30px,4vw,46px)',marginTop:10}}>This week's sarees</h2></div>
-      <p style={{color:'var(--muted)',maxWidth:430,lineHeight:1.65}}>Tap any saree for full details. Prices confirmed on WhatsApp before order — COD, no advance.</p>
+      <p style={{color:'var(--muted)',maxWidth:430,lineHeight:1.65}}>Tap any saree for full details. Every price shown upfront — COD, no advance.</p>
     </div>
     <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'center',marginBottom:16}}>
       <div style={{position:'relative',flex:'1 1 260px'}}><Search size={18} style={{position:'absolute',left:15,top:15,color:'var(--muted)'}}/>

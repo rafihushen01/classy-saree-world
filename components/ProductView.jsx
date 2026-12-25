@@ -53,7 +53,7 @@ export default function ProductView({p,similar}){
             <span className="serif" style={{fontSize:30,fontWeight:700}}>{price?("৳"+Number(price).toLocaleString()):"Price on request"}</span>
             <span style={{background:'var(--cream)',padding:'6px 12px',fontSize:12,fontWeight:800,letterSpacing:'.08em',textTransform:'uppercase'}}>Cash on Delivery</span>
           </div>
-          <p style={{color:'var(--muted)',lineHeight:1.7,marginTop:10,fontSize:15}}>Retail &amp; wholesale price confirmed instantly on WhatsApp — the same way our Facebook customers order every day. No advance, pay when your saree arrives.</p>
+          <p style={{color:'var(--muted)',lineHeight:1.7,marginTop:10,fontSize:15}}>Retail price shown above · wholesale trade price on WhatsApp. No advance — pay cash when your saree arrives.</p>
         </div>
 
         <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:20}}>
@@ -71,8 +71,8 @@ export default function ProductView({p,similar}){
             <button aria-label="Increase quantity" style={{width:46,height:'100%',display:'grid',placeItems:'center'}} onClick={()=>setQty(q=>Math.min(p.stock,q+1))}><Plus size={16}/></button>
           </div>
           <button className="btn btn-black" style={{flex:1,minWidth:180}} onClick={()=>addCart(p,qty)}><ShoppingBag size={17}/> Add to Bag</button>
-          <button className="iconbtn" aria-label="Wishlist" onClick={()=>toggleWish(p.id)} style={{width:52,height:52,color:wished?'#9b1b30':'inherit'}}>
-            <Heart size={20} fill={wished?'#9b1b30':'none'}/></button>
+          <button className={`iconbtn wishbtn ${wished?'on':''}`} aria-label="Wishlist" aria-pressed={wished} onClick={()=>toggleWish(p.id)} style={{width:52,height:52}}>
+            <span className="heartwrap"><Heart size={20} className="heart-outline"/><Heart size={20} className="heart-fill" fill="#9b1b30" color="#9b1b30"/></span></button>
         </div>
         <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:12}}>
           <a className="btn btn-wa" style={{flex:1,minWidth:200}} href={wa(msg)} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Order on WhatsApp</a>
