@@ -101,7 +101,7 @@ export default function Iris(){
   const [open,setOpen]=useState(false);
   const [msgs,setMsgs]=useState([{from:'bot',text:`Assalamu alaikum, Mam. 🌸 I'm Iris, your Classy Saree World AI Agent. ${products.length} running imported sarees, COD all over Bangladesh. Ki dhoroner saree khujchen? Pochondo hole bolben "ei ta order diye deo" — ami-i order kore dibo.`}]);
   const [chips,setChips]=useState(CHIPS); const [input,setInput]=useState(''); const [typing,setTyping]=useState(false);
-  const [listening,setListening]=useState(false); const [recState,setRecState]=useState('idle'); const [transcript,setTranscript]=useState(''); const [recSecs,setRecSecs]=useState(0); const [bars,setBars]=useState(()=>Array(24).fill(6)); const recStateRef=useRef('idle'); const finalRef=useRef(''); const timerRef=useRef(null); const [voiceReply,setVoiceReply]=useState(false); const [lang,setLang]=useState('bn-BD');
+  const [listening,setListening]=useState(false); const [recState,setRecState]=useState('idle'); const [transcript,setTranscript]=useState(''); const [recSecs,setRecSecs]=useState(0); const [bars,setBars]=useState(()=>Array(24).fill(6)); const recStateRef=useRef('idle'); const finalRef=useRef(''); const timerRef=useRef(null); const mediaRef=useRef(null); const recModeRef=useRef('sr'); const noticeRef=useRef({key:'',at:0}); const [transcribing,setTranscribing]=useState(false); const [voiceReply,setVoiceReply]=useState(false); const [lang,setLang]=useState('bn-BD');
   const ctxRef=useRef({}); const lastCardsRef=useRef([]); const pendingRef=useRef(null); const boxRef=useRef(null); const recRef=useRef(null);
   useEffect(()=>{boxRef.current?.scrollTo({top:1e6,behavior:'smooth'})},[msgs,typing,open]);
   const speak=(text)=>{
@@ -111,7 +111,7 @@ export default function Iris(){
     const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.slice(0,2)))||speechSynthesis.getVoices().find(x=>/female|zira|aria|samantha/i.test(x.name));
     if(v)u.voice=v;speechSynthesis.speak(u);
   };
-  const botSay=(text,extra={})=>{setMsgs(ms=>[...ms,{from:'bot',text,...extra}]);if(extra.cards&&extra.cards.length)lastCardsRef.current=extra.cards;if(extra.chips)setChips(extra.chips);if(voiceReply)speak(text)};
+  const botSay=(text,extra={})=>{setMsgs(ms=>(ms.length&&ms[ms.length-1].from==='bot'&&ms[ms.length-1].text===text)?ms:[...ms,{from:'bot',text,...extra}]);if(extra.cards&&extra.cards.length)lastCardsRef.current=extra.cards;if(extra.chips)setChips(extra.chips);if(voiceReply)speak(text)};
   const askNext=(pend)=>{
     const miss=missingField(pend.data);
     if(miss){botSay(ASK[miss],{chips:miss==='area'?['Inside Dhaka','Outside Dhaka']:['Cancel order']});return}
@@ -177,21 +177,82 @@ export default function Iris(){
   };
   const setRec=(v)=>{recStateRef.current=v;setRecState(v);setListening(v==='recording')};
   const stopTimer=()=>{if(timerRef.current){clearInterval(timerRef.current);timerRef.current=null}};
-  const startTimer=()=>{stopTimer();timerRef.current=setInterval(()=>{setRecSecs(x=>x+1);setBars(Array.from({length:24},(_,i)=>5+Math.round(Math.abs(Math.sin(Date.now()/180+i*0.9))*16+Math.random()*7)))},140)};
-  const startRec=()=>{
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){botSay(`Mam, ei browser-e voice input support kore na 🌸 Chrome-e try korun, othoba likhe bolun.`);return}
-    const r=new SR();recRef.current=r;r.lang=lang;r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
-    r.onresult=(e)=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalRef.current=(finalRef.current+' '+t).trim();else interim+=t}setTranscript((finalRef.current+' '+interim).trim())};
-    r.onerror=(e)=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){cancelRec();botSay(`Mam, mic permission lagbe 🌸 Browser-e microphone allow kore abar try korun.`)}};
-    r.onend=()=>{if(recStateRef.current==='recording'){try{r.start()}catch{}}};
-    setRec('recording');startTimer();try{r.start()}catch{}
+  const startTimer=()=>{stopTimer();let base=0;setRecSecs(x=>{base=x;return x});const t0=Date.now();timerRef.current=setInterval(()=>{setRecSecs(base+Math.floor((Date.now()-t0)/1000));setBars(Array.from({length:24},(_,i)=>5+Math.round(Math.abs(Math.sin(Date.now()/180+i*0.9))*16+Math.random()*7)))},140)};
+  const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const notifyOnce=(key,text)=>{const now=Date.now();if(noticeRef.current.key===key&&now-noticeRef.current.at<60000)return;noticeRef.current={key,at:now};botSay(text)};
+  const permissionMsg=()=>isIOS()
+    ?`Mam, microphone permission off ache 🌸 iPhone-e: Settings → Safari → Microphone → Allow korun, othoba address bar-er "aA" → Website Settings → Microphone → Allow. Tarpor mic-e abar tap korun. Chaile likheo bolte paren.`
+    :`Mam, microphone permission lagbe 🌸 Browser-er address bar-e lock/site icon → Microphone → Allow kore mic-e abar tap korun. Chaile likheo bolte paren.`;
+  const stopTracks=()=>{try{mediaRef.current?.stream?.getTracks().forEach(t=>t.stop())}catch{}};
+  // iOS Safari: SpeechRecognition is unreliable (service-not-allowed loop) ->
+  // record real audio with MediaRecorder, backend Whisper extracts the text.
+  const startMediaRec=async()=>{
+    if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
+      notifyOnce('no-voice',`Mam, ei browser-e voice record support kore na 🌸 Likhe bolun, othoba WhatsApp-e voice pathan.`);return}
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    catch(e){setRec('idle');notifyOnce('mic-denied',e&&e.name==='NotFoundError'?`Mam, microphone pawa jacche na 🌸 Device-e mic check kore abar try korun, othoba likhe bolun.`:permissionMsg());return}
+    const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch{return false}})||'';
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+    mediaRef.current={stream,rec,chunks:[],mime:rec.mimeType||mime||'audio/mp4',discard:false};
+    rec.ondataavailable=(e)=>{if(e.data&&e.data.size)mediaRef.current.chunks.push(e.data)};
+    rec.onstop=async()=>{
+      stopTracks();const m=mediaRef.current;mediaRef.current=null;
+      if(!m||m.discard)return;
+      const blob=new Blob(m.chunks,{type:m.mime});
+      if(blob.size<800){notifyOnce('too-short',`Mam, voice-ta khub choto shunlam 🌸 Mic-e tap kore ektu lomba kore bolun.`);return}
+      setTranscribing(true);
+      try{
+        const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':m.mime,'x-iris-lang':lang.slice(0,2)},body:blob});
+        const d=await r.json().catch(()=>({}));
+        if(r.ok&&d.text&&d.text.trim()){setTranscribing(false);send(d.text.trim());return}
+        throw new Error(d.error||'transcribe failed');
+      }catch{
+        setTranscribing(false);
+        notifyOnce('transcribe-fail',`Dukkhito Mam, voice-ta bujhte parlam na 🌸 Abar bolun, othoba likhe bolun — ami ekhanei achi.`);
+      }
+    };
+    recModeRef.current='mr';setRec('recording');startTimer();rec.start(250);
   };
-  const listen=()=>{finalRef.current='';setTranscript('');setRecSecs(0);startRec()};
-  const pauseRec=()=>{try{recRef.current?.stop()}catch{}stopTimer();setRec('paused')};
-  const resumeRec=()=>startRec();
-  const cancelRec=()=>{try{recRef.current?.stop()}catch{}stopTimer();finalRef.current='';setTranscript('');setRecSecs(0);setBars(Array(24).fill(6));setRec('idle')};
-  const sendVoice=()=>{const t=transcript.trim();if(!t)return;cancelRec();send(t)};
+  const startRec=()=>{
+    // Never use SpeechRecognition on iOS — it loops permission errors there.
+    if(isIOS()||!(window.SpeechRecognition||window.webkitSpeechRecognition)){startMediaRec();return}
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const r=new SR();recRef.current=r;r.lang=lang;r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    let hadError=false;
+    r.onresult=(e)=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalRef.current=(finalRef.current+' '+t).trim();else interim+=t}setTranscript((finalRef.current+' '+interim).trim())};
+    r.onerror=(e)=>{
+      hadError=true;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){cancelRec();notifyOnce('mic-denied',permissionMsg())}
+      else if(e.error==='network'){cancelRec();notifyOnce('voice-network',`Mam, voice service-e connect hocche na 🌸 Likhe bolun, othoba ektu pore abar try korun.`)}
+      else if(recStateRef.current==='recording'){stopTimer();setRec('paused')}
+    };
+    // No auto-restart: restarting on end is what looped the permission message.
+    r.onend=()=>{if(!hadError&&recStateRef.current==='recording'){stopTimer();setRec('paused')}};
+    recModeRef.current='sr';setRec('recording');startTimer();
+    try{r.start()}catch{stopTimer();setRec('paused')}
+  };
+  const listen=()=>{if(recStateRef.current!=='idle'||transcribing)return;finalRef.current='';setTranscript('');setRecSecs(0);startRec()};
+  const pauseRec=()=>{
+    if(recModeRef.current==='mr'){try{mediaRef.current?.rec?.pause()}catch{}}
+    else{try{recRef.current?.stop()}catch{}}
+    stopTimer();setRec('paused')};
+  const resumeRec=()=>{
+    if(recModeRef.current==='mr'&&mediaRef.current?.rec?.state==='paused'){
+      try{mediaRef.current.rec.resume()}catch{}setRec('recording');startTimer();return}
+    startRec()};
+  const cancelRec=()=>{
+    if(mediaRef.current){mediaRef.current.discard=true;try{mediaRef.current.rec.stop()}catch{}stopTracks();mediaRef.current=null}
+    try{recRef.current?.stop()}catch{}
+    stopTimer();finalRef.current='';setTranscript('');setRecSecs(0);setBars(Array(24).fill(6));setRec('idle')};
+  const canSendVoice=recModeRef.current==='mr'?recSecs>=1:!!transcript.trim();
+  const sendVoice=()=>{
+    if(recModeRef.current==='mr'){
+      const m=mediaRef.current;if(!m||recSecs<1)return;
+      stopTimer();setRec('idle');setRecSecs(0);setBars(Array(24).fill(6));
+      try{m.rec.stop()}catch{stopTracks();mediaRef.current=null}
+      return}
+    const t=transcript.trim();if(!t)return;cancelRec();send(t)};
   const mmss=(x)=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
   if(!open) return(<button className="iris-launch" onClick={()=>setOpen(true)} aria-label="Chat with Iris">
     <span style={{width:38,height:38,borderRadius:'50%',background:'linear-gradient(135deg,#e8c766,#a8841a)',display:'grid',placeItems:'center',color:'#1a1405'}}><Sparkles size={20}/></span>
@@ -200,10 +261,10 @@ export default function Iris(){
     <div style={{background:'var(--black)',color:'#fff',padding:'14px 16px',display:'flex',alignItems:'center',gap:10}}>
       <img src="/brand/logo.jpg" alt="Classy Saree World" style={{width:42,height:42,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)',flex:'none'}}/>
       <div style={{flex:1,minWidth:0}}><div className="serif" style={{fontSize:18,fontWeight:700}}>Iris <span style={{color:'var(--gold2)',fontSize:12.5}}>· AI Agent</span></div>
-      <div style={{fontSize:12,opacity:.8,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:'50%',background:'#2ecc71'}}/>{listening?'Shunchi… bolun 🎙️':'Classy Saree World · online'}</div></div>
+      <div style={{fontSize:12,opacity:.8,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:'50%',background:'#2ecc71'}}/>{transcribing?'Voice bujhchi… 🎧':listening?'Shunchi… bolun 🎙️':'Classy Saree World · online'}</div></div>
       <button onClick={()=>setLang(lang==='bn-BD'?'en-US':'bn-BD')} aria-label="Voice language" title="Voice language Bangla/English" style={{background:'#2a2113',color:'#e8c766',border:'1px solid #57451c',borderRadius:999,padding:'7px 10px',fontWeight:900,fontSize:11.5,flex:'none'}}>{lang==='bn-BD'?'বাংলা':'EN'}</button>
       <button className="iconbtn" style={{background:voiceReply?'#e8c766':'#2a2113',color:voiceReply?'#1a1405':'#e8c766',border:'1px solid #57451c',width:38,height:38}} onClick={()=>{const v=!voiceReply;setVoiceReply(v);if(!v&&window.speechSynthesis)speechSynthesis.cancel();if(v)setTimeout(()=>speak('Assalamu alaikum Mam, voice reply on kore dilam.'),50)}} aria-label="Voice reply on/off" title="Voice reply"><Volume2 size={17}/></button>
-      <button className="iconbtn" style={{background:'#2a2113',color:'#fff',border:'1px solid #57451c',width:38,height:38}} onClick={()=>{setOpen(false);if(window.speechSynthesis)speechSynthesis.cancel()}} aria-label="Close"><X size={17}/></button>
+      <button className="iconbtn" style={{background:'#2a2113',color:'#fff',border:'1px solid #57451c',width:38,height:38}} onClick={()=>{cancelRec();setOpen(false);if(window.speechSynthesis)speechSynthesis.cancel()}} aria-label="Close"><X size={17}/></button>
     </div>
     <div ref={boxRef} style={{flex:1,overflowY:'auto',padding:16,display:'flex',flexDirection:'column',gap:10,background:'#fffdf7'}}>
       {msgs.map((m,i)=><div key={i} style={{display:'flex',flexDirection:'column',gap:8,alignSelf:m.from==='me'?'flex-end':'flex-start',maxWidth:m.cards&&m.cards.length?'100%':'86%',width:m.cards&&m.cards.length?'100%':'auto'}}>
@@ -228,6 +289,7 @@ export default function Iris(){
       {typing&&<div className="msg bot">Iris is typing…</div>}
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:4}}>{chips.map(c=><button key={c} className="chip" style={{fontSize:12.5,padding:'7px 13px'}} onClick={()=>send(c)}>{c}</button>)}</div>
     </div>
+    {transcribing&&<div style={{padding:'8px 16px 0',fontSize:13.5,color:'#333',background:'#fff',fontWeight:700}}>🎧 Voice shune text banacchi…</div>}
     {recState!=='idle'&&transcript&&<div style={{padding:'8px 16px 0',fontSize:13.5,color:'#333',background:'#fff'}}><span style={{opacity:.55,fontWeight:700}}>Voice: </span>{transcript}</div>}
     <div style={{padding:12,borderTop:'1px solid var(--line)',display:'flex',gap:8,alignItems:'center',background:recState!=='idle'?'#f0f2f5':'#fff'}}>
       {recState==='idle'?<>
@@ -245,7 +307,7 @@ export default function Iris(){
       {recState==='recording'
         ?<button className="iconbtn" onClick={pauseRec} aria-label="Pause recording" title="Pause" style={{background:'#fff',color:'#111',borderColor:'#ddd',flex:'none'}}><Pause size={18}/></button>
         :<button className="iconbtn" onClick={resumeRec} aria-label="Resume recording" title="Resume" style={{background:'#fff',color:'#00a884',borderColor:'#ddd',flex:'none'}}><Play size={18}/></button>}
-      <button className="iconbtn" onClick={sendVoice} aria-label="Send voice message" title={transcript.trim()?'Send':'Bolun, tarpor send hobe'} disabled={!transcript.trim()} style={{background:transcript.trim()?'#00a884':'#b9c4c0',color:'#fff',borderColor:'transparent',flex:'none',opacity:transcript.trim()?1:.6}}><Send size={18}/></button>
+      <button className="iconbtn" onClick={sendVoice} aria-label="Send voice message" title={canSendVoice?'Send':'Bolun, tarpor send hobe'} disabled={!canSendVoice} style={{background:canSendVoice?'#00a884':'#b9c4c0',color:'#fff',borderColor:'transparent',flex:'none',opacity:canSendVoice?1:.6}}><Send size={18}/></button>
       </>}
     </div>
     <a href={waLink('Assalamu alaikum! I want to know about your sarees.')} target="_blank" rel="noreferrer" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,background:'#1faa55',color:'#fff',fontWeight:800,padding:13}}><MessageCircle size={18}/> Continue on WhatsApp</a>
