@@ -65,6 +65,7 @@ export default function Home(){
   const heroEyebrow=lang==='bn'?'আসল ইমপোর্টেড শাড়ি · ১৯০ হাজার সদস্যের পরিবার':(content?.heroEyebrow||'Authentic Imported Sarees · 190K+ Community');
   const heroText=lang==='bn'?'বুটিক পার্টি, কাতান গাদোয়াল ও খাদ্দি। খুচরা ও পাইকারি, সারা দেশে ক্যাশ অন ডেলিভারি।':(content?.heroText||'Boutique party, katan gadwal & khaddi. Retail & wholesale, cash on delivery nationwide.');
   const banner=heroList[heroIdx%heroList.length];
+  const visit=content?.visit||{};const visitImg=visit.img||'/products/saree-46.jpg';
   const bannerTitle=banner?.title&&(lang==='en'||/[\u0980-\u09FF]/.test(banner.title))?banner.title:'';
   const bannerSub=bannerTitle&&banner?.subtitle&&(lang==='en'||/[\u0980-\u09FF]/.test(banner.subtitle))?banner.subtitle:'';
   // Known reviews render bilingually; unknown admin reviews show as entered
@@ -265,15 +266,15 @@ export default function Home(){
   {/* SHOWROOM */}
   <section id="showroom" style={{background:'var(--cream)',padding:'68px 0'}}>
     <div className="wrap" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:44,alignItems:'center'}}>
-      <img src="/products/saree-46.jpg" alt={tr(lang,'Classy Saree World collection','ক্লাসি শাড়ি ওয়ার্ল্ডের কালেকশন')} loading="lazy" style={{aspectRatio:'4/5',objectFit:'cover',objectPosition:'top',width:'100%'}}/>
+      {/\.(mp4|webm|mov)(\?|$)/i.test(visitImg)?<video src={visitImg} controls playsInline style={{aspectRatio:'4/5',objectFit:'cover',objectPosition:'top',width:'100%'}}/>:<img src={visitImg} alt={tr(lang,visit.title||'Classy Saree World collection',visit.titleBn||'ক্লাসি শাড়ি ওয়ার্ল্ডের কালেকশন')} loading="lazy" style={{aspectRatio:'4/5',objectFit:'cover',objectPosition:'top',width:'100%'}}/>}
       <div>
-        <div className="eyebrow">{tr(lang,'Visit Us','আসুন')}</div>
-        <h2 style={{fontSize:'clamp(30px,4vw,46px)',margin:'12px 0 16px'}}>{tr(lang,'Mirpur 10 showroom','মিরপুর ১০ শোরুম')}</h2>
-        <p style={{color:'var(--muted)',lineHeight:1.8,fontSize:16.5}}>{lang==='bn'?<>মিরপুর ১০ মেট্রো স্টেশন, মেট্রো পিলার নং ২৪২,<br/>বিএফসি রেস্টুরেন্ট বিল্ডিং, লিফট ১২, ঢাকা।</>:<>Mirpur 10 Metro Station, Metro Pillar No. 242,<br/>BFC Restaurant Building, Lift 12, Dhaka.</>}</p>
+        <div className="eyebrow">{tr(lang,visit.eyebrow||'Visit Us',visit.eyebrowBn||visit.eyebrow||'আসুন')}</div>
+        <h2 style={{fontSize:'clamp(30px,4vw,46px)',margin:'12px 0 16px'}}>{tr(lang,visit.title||'Mirpur 10 showroom',visit.titleBn||visit.title||'মিরপুর ১০ শোরুম')}</h2>
+        <p style={{color:'var(--muted)',lineHeight:1.8,fontSize:16.5,whiteSpace:'pre-line'}}>{tr(lang,visit.address||'Mirpur 10 Metro Station, Metro Pillar No. 242, BFC Restaurant Building, Lift 12, Dhaka',visit.addressBn||visit.address||'মিরপুর ১০ মেট্রো স্টেশন, মেট্রো পিলার নং ২৪২, বিএফসি রেস্টুরেন্ট বিল্ডিং, লিফট ১২, ঢাকা')}</p>
         <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:28}}>
-          <a className="btn btn-black" href="tel:+8801726245057"><Phone size={16}/> 01726-245057</a>
-          <a className="btn btn-wa" target="_blank" rel="noreferrer" href={wa(tr(lang,'Assalamu alaikum! I want to visit your showroom.','আসসালামু আলাইকুম! আমি আপনাদের শোরুমে আসতে চাই।'))}><MessageCircle size={16}/> {tr(lang,'WhatsApp Us','হোয়াটসঅ্যাপ করুন')}</a>
-          <a className="btn btn-line" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/Mirpur+10+Metro+Station+BFC+Restaurant+Building+Dhaka"><MapPin size={16}/> {tr(lang,'Directions','দিকনির্দেশনা')}</a>
+          <a className="btn btn-black" href={'tel:+'+String(visit.phone||'01726-245057').replace(/\D/g,'').replace(/^0/,'880')}><Phone size={16}/> {visit.phone||'01726-245057'}</a>
+          <a className="btn btn-wa" target="_blank" rel="noreferrer" href={'https://wa.me/'+String(visit.whatsapp||'8801334996622').replace(/\D/g,'')+'?text='+encodeURIComponent(tr(lang,'Assalamu alaikum! I want to visit your showroom.','আসসালামু আলাইকুম! আমি আপনাদের শোরুমে আসতে চাই।'))}><MessageCircle size={16}/> {tr(lang,'WhatsApp Us','হোয়াটসঅ্যাপ করুন')}</a>
+          <a className="btn btn-line" target="_blank" rel="noreferrer" href={visit.maps||'https://www.google.com/maps/search/Mirpur+10+Metro+Station+BFC+Restaurant+Building+Dhaka'}><MapPin size={16}/> {tr(lang,'Directions','দিকনির্দেশনা')}</a>
         </div>
         <div style={{marginTop:30,background:'#fff',border:'1px solid var(--line)',padding:22,display:'flex',gap:14,alignItems:'center'}}>
           <img src="/brand/logo.jpg" alt="" style={{width:52,height:52,borderRadius:'50%',objectFit:'cover',flex:'none'}}/>
