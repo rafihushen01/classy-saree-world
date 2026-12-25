@@ -19,7 +19,7 @@ export function ProductCard({p}){
         <span className="quick">View Details</span></div>
     </Link>
     <button className={`iconbtn wishbtn ${wish.includes(p.id)?'on':''}`} aria-label="Wishlist" aria-pressed={wish.includes(p.id)} onClick={()=>toggleWish(p.id)}
-      style={{position:'relative',float:'right',marginTop:-56,marginRight:10,zIndex:2}}>
+      style={{position:'absolute',top:10,right:10,zIndex:3}}>
       <span className="heartwrap"><Heart size={17} className="heart-outline"/><Heart size={17} className="heart-fill" fill="#9b1b30" color="#9b1b30"/></span></button>
     <div className="pmeta">
       <div className="col">{p.collection}</div>
