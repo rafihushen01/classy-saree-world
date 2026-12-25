@@ -26,7 +26,7 @@ label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:upperca
 .announce{background:var(--black);color:#e9dcc0;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:9px 16px}
 .sitehead{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .headrow{display:flex;align-items:center;gap:18px;padding:12px 24px;max-width:1320px;margin:0 auto}
-.mainnav{margin-left:auto;display:flex;gap:30px;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.mainnav{margin-left:auto;display:flex;gap:18px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.headrow>a:first-child{flex:none}
 .mainnav a{padding:6px 0;border-bottom:1px solid transparent}.mainnav a:hover{border-color:var(--gold);color:var(--gold)}
 .cartcount{position:absolute;top:-5px;right:-5px;background:var(--maroon);color:#fff;font-size:11px;font-weight:900;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
 /* product grid + card */
