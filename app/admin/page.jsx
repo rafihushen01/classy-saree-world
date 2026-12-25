@@ -4,6 +4,7 @@ import {LayoutDashboard,ShoppingBag,Boxes,Users,LogOut,Search,Download,MessageCi
 import productsData from '../../data/products.json';
 import {getProducts,getReviews,getContent,getSettings,getCoupons,getUsers,getLeads,getOrders,saveOrders,orderTotals,fmtTk,save,STATUSES,DEFAULT_REVIEWS,DEFAULT_CONTENT,DEFAULT_SETTINGS,DEFAULT_COUPONS,DEFAULT_USERS} from '../../lib/csw-store';
 import {useLang,tr,statusName,colName} from '../../lib/lang';
+import {getSession,saveSession,signOut} from '../../lib/auth';
 
 const ADMIN_EMAIL='admin@classysareeworld.com';
 const ADMIN_PASS='Classy@2026';
@@ -31,14 +32,14 @@ export default function Admin(){
   const saveCoupons=v=>{setCoupons(v);save('csw-coupons',v)};
   const saveUsers=v=>{setUsers(v);save('csw-users',v)};
   const saveAllOrders=v=>{setOrders(v);saveOrders(v)};
-  useEffect(()=>{setAuth(sessionStorage.getItem('csw-admin')==='1');
+  useEffect(()=>{setAuth(getSession()?.role==='admin');
     try{setOrders(getOrders());setLeads(getLeads());setProds(getProducts());setRevs(getReviews());setContent(getContent());setSettings(getSettings());setCoupons(getCoupons());setUsers(getUsers());
       const s=JSON.parse(localStorage.getItem('csw-stock')||'null');if(s)setStock(s);const pn=JSON.parse(localStorage.getItem('csw-admin-pins')||'null');if(Array.isArray(pn))setPins(pn);const h=location.hash.replace('#','');if(h)setTab(h)}catch{}},[]);
   const login=async e=>{e.preventDefault();
     try{let r;for(let i=0;i<3;i++){try{r=await fetch('https://classy-saree-world-api.rafikhan.workers.dev/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pass})});break}catch(e){if(i===2)throw e;await new Promise(x=>setTimeout(x,700))}}
-      const d=await r.json();if(r.ok&&d.token){sessionStorage.setItem('csw-admin','1');sessionStorage.setItem('csw-token',d.token);setAuth(true);setErr('');return}
+      const d=await r.json();if(r.ok&&d.token&&d.user?.role==='admin'){saveSession(d.token,d.user);setAuth(true);setErr('');return}
       setErr(tr(lang,'Wrong email or password.','ভুল ইমেইল বা পাসওয়ার্ড।'));return}catch{}
-    if(email.trim().toLowerCase()===ADMIN_EMAIL&&pass===ADMIN_PASS){sessionStorage.setItem('csw-admin','1');setAuth(true);setErr('')}
+    if(email.trim().toLowerCase()===ADMIN_EMAIL&&pass===ADMIN_PASS){saveSession(null,{role:'admin',email:ADMIN_EMAIL,name:'Admin'});setAuth(true);setErr('')}
     else setErr(tr(lang,'Wrong email or password.','ভুল ইমেইল বা পাসওয়ার্ড।'))};
   const saveStock=(id,v)=>{const n={...stock,[id]:Math.max(0,Number(v)||0)};setStock(n);localStorage.setItem('csw-stock',JSON.stringify(n));saveProds(prods.map(p=>p.id===id?{...p,stock:Math.max(0,Number(v)||0)}:p))};
   const low=prods.filter(p=>(stock[p.id]??p.stock)<=5);
@@ -53,7 +54,7 @@ export default function Admin(){
   const togglePin=k=>{const n=pins.includes(k)?pins.filter(x=>x!==k):[...pins,k];setPins(n);try{localStorage.setItem('csw-admin-pins',JSON.stringify(n))}catch{}};
   const uploadImage=async(file,folder)=>{if(!file)return null;setUpMsg(tr(lang,'Uploading…','আপলোড হচ্ছে…'));
     try{const fd=new FormData();fd.append('file',file);fd.append('folder',folder||'classy-saree-world');
-      const t=sessionStorage.getItem('csw-token');
+      const t=localStorage.getItem('csw-token');
       const r=await fetch('/api/upload',{method:'POST',headers:t?{authorization:'Bearer '+t}:{},body:fd});
       const d=await r.json();if(r.ok&&d.url){setUpMsg(tr(lang,'✓ Uploaded','✓ আপলোড হয়েছে'));return d.url}
       throw new Error(d.error||tr(lang,'upload failed','আপলোড ব্যর্থ'))}catch(e){setUpMsg(tr(lang,'Upload failed: ','আপলোড ব্যর্থ: ')+e.message);return null}};
@@ -89,16 +90,16 @@ export default function Admin(){
       {featQ.trim()?<>{featResults.length?featResults.map(navItem):<p style={{padding:'8px 14px',opacity:.7,fontSize:13.5}}>{tr(lang,'No feature found. Try: orders, banner, price, stock…','কোনো ফিচার পাওয়া যায়নি। চেষ্টা করুন: অর্ডার, ব্যানার, দাম, স্টক…')}</p>}</>
       :<>{pins.length>0&&<><div style={{padding:'4px 14px',fontSize:11,fontWeight:900,letterSpacing:1.5,color:'var(--gold)'}}>📌 {tr(lang,'PINNED','পিন করা')}</div>{TABS.filter(t=>pins.includes(t[0])).map(navItem)}</>}
       <div style={{padding:'10px 14px 4px',fontSize:11,fontWeight:900,letterSpacing:1.5,opacity:.55}}>{tr(lang,'ALL FEATURES','সব ফিচার')}</div>{TABS.map(navItem)}</>}
-      <div style={{padding:'11px 14px',fontSize:12.5,fontWeight:800,color:'#7ee2a8'}}>● {tr(lang,'Database connected','ডাটাবেস সংযুক্ত')}</div><a href="/" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>← {tr(lang,'View store','স্টোর দেখুন')}</a>
+      <a href="/" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>← {tr(lang,'View store','স্টোর দেখুন')}</a>
       <a href="/track" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>{tr(lang,'Order tracking page','অর্ডার ট্র্যাকিং পেজ')}</a>
-      <button onClick={()=>{sessionStorage.removeItem('csw-admin');sessionStorage.removeItem('csw-token');setAuth(false)}} style={{marginTop:'auto',display:'flex',gap:11,padding:'11px 14px',borderRadius:12,border:'1px solid #3a2f16',background:'transparent',color:'#fff',fontWeight:800}}><LogOut size={17}/> {tr(lang,'Sign out','সাইন আউট')}</button>
+      <button onClick={()=>{signOut();setAuth(false)}} style={{marginTop:'auto',display:'flex',gap:11,padding:'11px 14px',borderRadius:12,border:'1px solid #3a2f16',background:'transparent',color:'#fff',fontWeight:800}}><LogOut size={17}/> {tr(lang,'Sign out','সাইন আউট')}</button>
     </aside>
     <section style={{padding:'28px clamp(14px,3vw,38px)',overflowX:'hidden',minWidth:0}}>
       <div className="admin-topbar" style={{alignItems:'center',gap:12,marginBottom:16,position:'sticky',top:0,zIndex:50,background:'var(--ivory,#faf6ee)',padding:'10px 0'}}>
         <button aria-label={tr(lang,'Open menu','মেনু খুলুন')} onClick={()=>setSideOpen(true)} style={{flex:'none',width:46,height:46,display:'grid',placeItems:'center',borderRadius:13,border:'1px solid var(--line)',background:'#fff',cursor:'pointer'}}><Menu size={22}/></button>
         <img src="/brand/logo.jpg" alt="" style={{width:40,height:40,borderRadius:'50%',objectFit:'cover'}}/>
         <b className="serif" style={{fontSize:19}}>Classy Admin</b>
-        <span style={{marginLeft:'auto',fontSize:12,fontWeight:800,color:'#157347'}}>● {tr(lang,'DB connected','ডাটাবেস সংযুক্ত')}</span></div>
+        </div>
       <h1 className="serif" style={{fontSize:34,textTransform:'capitalize'}}>{title}</h1>
       <p style={{color:'var(--muted)',margin:'6px 0 24px'}}>{tr(lang,'Live website and Iris orders appear here instantly. Use the menu, search or pin for any feature.','লাইভ ওয়েবসাইট ও Iris অর্ডার এখানে সঙ্গে সঙ্গে দেখা যায়। যেকোনো ফিচারের জন্য মেনু, সার্চ বা পিন ব্যবহার করুন।')}</p>
 

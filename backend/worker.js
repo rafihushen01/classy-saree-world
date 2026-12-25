@@ -3,9 +3,19 @@ const SEED={"reviews": [{"id": "r1", "name": "Sajeda Islam", "area": "Facebook r
 const SEED_PRICES={"1": 2750, "2": 3050, "3": 2350, "4": 7350, "5": 1750, "6": 7150, "7": 4550, "8": 3650, "9": 1550, "10": 8950, "11": 1450, "12": 6350, "13": 3750, "14": 4250, "15": 2050, "16": 5050, "17": 1150, "18": 5550, "19": 2950, "20": 4850, "21": 2550, "22": 6650, "23": 1750, "24": 4750, "25": 4750, "26": 5450, "27": 1750, "28": 8250, "29": 1450, "30": 3950, "31": 3950, "32": 2950, "33": 2250, "34": 9850, "35": 1150, "36": 7250, "37": 3150, "38": 3550, "39": 1450, "40": 5950, "41": 1750, "42": 6450, "43": 4950, "44": 4150, "45": 1950, "46": 7550, "47": 1450, "48": 5650, "49": 4150, "50": 4750, "51": 2450, "52": 9150, "53": 1150, "54": 4850, "55": 3350, "56": 5350, "57": 1650, "58": 5250, "59": 1750, "60": 4050};SEED.products.forEach(p=>{if(p.price==null)p.price=SEED_PRICES[p.id]});
 const ADMIN_EMAIL='admin@classysareeworld.com',ADMIN_PASS='Classy@2026',SECRET='csw-secret-change-me';
 const J=(o,st=200)=>new Response(JSON.stringify(o),{status:st,headers:{'content-type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,authorization','Access-Control-Allow-Methods':'GET,POST,PUT,DELETE,OPTIONS'}});
-async function token(){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
- const s=await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(ADMIN_EMAIL+':'+ADMIN_PASS));
- return [...new Uint8Array(s)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64s=x=>b64u(new TextEncoder().encode(x));
+async function signJwt(payload){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const h=b64s(JSON.stringify({alg:'HS256',typ:'JWT'}));const b=b64s(JSON.stringify({...payload,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+30*24*3600}));
+ const sig=await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(h+'.'+b));return h+'.'+b+'.'+b64u(sig)}
+async function verifyJwt(t){try{const[h,b,sig]=String(t||'').split('.');if(!h||!b||!sig)return null;
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(SECRET),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+ const raw=Uint8Array.from(atob(sig.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ if(!await crypto.subtle.verify('HMAC',k,raw,new TextEncoder().encode(h+'.'+b)))return null;
+ const payload=JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/')));
+ return payload.exp*1000>Date.now()?payload:null}catch{return null}}
+const hashPw=async(pw,salt)=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));
+ return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 async function init(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS docs(kind TEXT,id TEXT,data TEXT,PRIMARY KEY(kind,id))").run();
  const n=await env.DB.prepare("SELECT COUNT(*) c FROM docs WHERE kind='products'").first();
@@ -27,9 +37,19 @@ export default{async fetch(req,env){
  const url=new URL(req.url);const p=url.pathname.replace(/^\/api\//,'').replace(/^\//,'');
  if(req.method==='OPTIONS')return J({ok:true});
  try{
-  if(req.method==='POST'&&p==='auth/login'){const b=await req.json();
-   if(String(b.email||'').trim().toLowerCase()===ADMIN_EMAIL&&b.password===ADMIN_PASS)return J({ok:true,token:await token()});
+  if(req.method==='POST'&&p==='auth/login'){const b=await req.json();const email=String(b.email||'').trim().toLowerCase();
+   if(email===ADMIN_EMAIL&&b.password===ADMIN_PASS){const user={role:'admin',email,name:'Admin'};return J({ok:true,token:await signJwt(user),user});}
+   await init(env);const row=await env.DB.prepare("SELECT data FROM docs WHERE kind='customers' AND id=?").bind(email).first();
+   if(row){const c=JSON.parse(row.data);if(c.hash===await hashPw(String(b.password||''),c.salt)){const user={role:'customer',email,name:c.name,phone:c.phone||''};return J({ok:true,token:await signJwt(user),user});}}
    return J({error:'Wrong email or password'},401);}
+  if(req.method==='POST'&&p==='auth/signup'){const b=await req.json();const email=String(b.email||'').trim().toLowerCase();
+   if(!b.name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||String(b.password||'').length<6)return J({error:'Name, valid email and 6+ character password required'},400);
+   if(email===ADMIN_EMAIL)return J({error:'Email already registered'},409);
+   await init(env);if(await env.DB.prepare("SELECT id FROM docs WHERE kind='customers' AND id=?").bind(email).first())return J({error:'Email already registered. Please sign in.'},409);
+   const salt=crypto.randomUUID();const c={name:String(b.name).trim(),email,phone:String(b.phone||''),salt,hash:await hashPw(String(b.password),salt),at:new Date().toISOString()};
+   await env.DB.prepare("INSERT INTO docs VALUES('customers',?,?)").bind(email,JSON.stringify(c)).run();
+   const user={role:'customer',email,name:c.name,phone:c.phone};return J({ok:true,token:await signJwt(user),user});}
+  if(req.method==='GET'&&p==='auth/me'){const u=await verifyJwt((req.headers.get('authorization')||'').replace(/^Bearer /,''));return u?J({ok:true,user:u}):J({error:'unauthorized'},401);}
   await init(env);
   if(req.method==='GET'&&p==='health'){const n=await env.DB.prepare("SELECT COUNT(*) c FROM docs WHERE kind='products'").first();return J({ok:true,db:'classysareeworld (Cloudflare D1)',products:n.c})}
   if(req.method==='GET'&&p==='bootstrap')return J(await bootstrap(env));
@@ -41,7 +61,7 @@ export default{async fetch(req,env){
   if(req.method==='POST'&&p==='leads'){const b=await req.json();const lead={...b,at:b.at||new Date().toISOString()};
    await env.DB.prepare("INSERT INTO docs VALUES('leads',?,?)").bind(String(Date.now()),JSON.stringify(lead)).run();return J({ok:true,lead});}
   if(req.method==='PUT'&&p.startsWith('state/')){
-   if((req.headers.get('authorization')||'')!=='Bearer '+(await token()))return J({error:'unauthorized'},401);
+   const claims=await verifyJwt((req.headers.get('authorization')||'').replace(/^Bearer /,''));if(claims?.role!=='admin')return J({error:'unauthorized'},401);
    const key=p.slice(6);const body=await req.json();
    if(key==='csw-content'||key==='csw-settings'){await env.DB.prepare("INSERT OR REPLACE INTO docs VALUES('meta',?,?)").bind(key.slice(4),JSON.stringify(body)).run();return J({ok:true});}
    const COLS={'csw-products':'products','csw-reviews':'reviews','csw-coupons':'coupons','csw-users':'users','csw-leads':'leads','csw-orders-admin':'orders'};

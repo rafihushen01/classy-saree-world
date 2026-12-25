@@ -2,12 +2,13 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,Package} from 'lucide-react';
+import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck,Package,CircleUserRound,LayoutDashboard,LogOut} from 'lucide-react';
 import {wa,COLLECTIONS} from '../lib/catalog';
 import dynamic from 'next/dynamic';
 const Iris=dynamic(()=>import('./Iris'),{ssr:false});
 import {createOrder,getSettings} from '../lib/csw-store';
 import {useLang,tr,colName,setLang} from '../lib/lang';
+import {getSession,authRequest,signOut} from '../lib/auth';
 
 const ShopCtx=createContext(null);
 export const useShop=()=>useContext(ShopCtx);
@@ -47,7 +48,13 @@ export default function Chrome({children}){
   const [cart,setCart]=useState([]);const [wish,setWish]=useState([]);
   const [cartOpen,setCartOpen]=useState(false);const [checkout,setCheckout]=useState(false);const [placed,setPlaced]=useState(null);
   const [form,setForm]=useState({name:'',phone:'',address:'',area:'Inside Dhaka',coupon:''});const settings=typeof window!=='undefined'?getSettings():{insideDhakaCharge:80,outsideDhakaCharge:150};
-  const [ready,setReady]=useState(false);
+  const [ready,setReady]=useState(false);const [session,setSession]=useState(null);const [profileOpen,setProfileOpen]=useState(false);
+  const [authOpen,setAuthOpen]=useState(false);const [authMode,setAuthMode]=useState('signin');const [authForm,setAuthForm]=useState({name:'',email:'',phone:'',password:''});const [authErr,setAuthErr]=useState('');const [authBusy,setAuthBusy]=useState(false);
+  useEffect(()=>{const sync=()=>setSession(getSession());sync();window.addEventListener('csw-auth',sync);window.addEventListener('storage',sync);return()=>{window.removeEventListener('csw-auth',sync);window.removeEventListener('storage',sync)}},[]);
+  const submitAuth=async e=>{e.preventDefault();setAuthBusy(true);setAuthErr('');
+    try{const d=await authRequest(authMode==='signup'?'/api/auth/signup':'/api/auth/login',authForm);setSession(getSession());setAuthOpen(false);setProfileOpen(true);
+      if(d.user?.role==='admin')window.location.href='/admin';}
+    catch(err){setAuthErr(err.message)}setAuthBusy(false)};
   useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem('csw-cart')||'[]'));setWish(JSON.parse(localStorage.getItem('csw-wish')||'[]'))}catch{}setReady(true)},[]);
   useEffect(()=>{if(ready)localStorage.setItem('csw-cart',JSON.stringify(cart))},[cart,ready]);
   useEffect(()=>{if(ready)localStorage.setItem('csw-wish',JSON.stringify(wish))},[wish,ready]);
@@ -77,6 +84,25 @@ export default function Chrome({children}){
       <Link className="iconbtn searchbtn" href="/#shop" aria-label={tr(lang,'Search sarees','শাড়ি খুঁজুন')}><Search size={18}/></Link>
       <a className="iconbtn" href="/wishlist" aria-label={tr(lang,'Wishlist','পছন্দের তালিকা')} style={{color:wish.length?'#9b1b30':'inherit'}}><Heart size={18} fill={wish.length?'#9b1b30':'none'}/>{wish.length>0&&<span className="cartcount">{wish.length}</span>}</a>
       <a className="iconbtn" href="/orders" aria-label={tr(lang,'My Orders','আমার অর্ডার')} title={tr(lang,'My Orders','আমার অর্ডার')}><Package size={19} strokeWidth={2.1}/></a>
+      <span style={{position:'relative',flex:'none'}}>
+        <button className="iconbtn" onClick={()=>setProfileOpen(o=>!o)} aria-label={tr(lang,'Profile','প্রোফাইল')} aria-haspopup="menu" aria-expanded={profileOpen} title={session?session.name:tr(lang,'Sign in','সাইন ইন')}>
+          <CircleUserRound size={20} color={session?'var(--gold)':'currentColor'}/>{session?.role==='admin'&&<span className="cartcount" style={{background:'var(--gold)',color:'#171310'}}>A</span>}</button>
+        {profileOpen&&<><span style={{position:'fixed',inset:0,zIndex:79}} onClick={()=>setProfileOpen(false)}/>
+        <span role="menu" style={{position:'absolute',right:0,top:'calc(100% + 10px)',zIndex:80,width:248,background:'#fff',border:'1px solid var(--line)',borderRadius:18,boxShadow:'0 24px 60px rgba(23,19,16,.22)',padding:10,display:'grid',gap:2}}>
+          {session?<>
+            <span style={{padding:'8px 12px'}}><b style={{display:'block'}}>{session.name}</b><small style={{color:'var(--muted)'}}>{session.email}</small></span>
+            {session.role==='admin'
+              ?<a role="menuitem" href="/admin" style={{display:'flex',gap:10,alignItems:'center',padding:'11px 12px',borderRadius:12,background:'var(--black)',color:'#fff',fontWeight:800}}><LayoutDashboard size={17}/>{tr(lang,'Open dashboard','ড্যাশবোর্ড খুলুন')}</a>
+              :<><a role="menuitem" href="/profile" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My profile','আমার প্রোফাইল')}</a>
+                <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
+                <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a></>}
+            <button role="menuitem" onClick={()=>{signOut();setSession(null);setProfileOpen(false)}} style={{display:'flex',gap:10,alignItems:'center',padding:'10px 12px',borderRadius:12,border:'none',background:'transparent',fontWeight:700,textAlign:'left',cursor:'pointer'}}><LogOut size={16}/>{tr(lang,'Sign out','সাইন আউট')}</button>
+          </>:<>
+            <button role="menuitem" onClick={()=>{setAuthMode('signin');setAuthOpen(true);setProfileOpen(false)}} style={{padding:'11px 12px',borderRadius:12,border:'none',background:'var(--black)',color:'#fff',fontWeight:800,cursor:'pointer'}}>{tr(lang,'Sign in','সাইন ইন')}</button>
+            <button role="menuitem" onClick={()=>{setAuthMode('signup');setAuthOpen(true);setProfileOpen(false)}} style={{padding:'11px 12px',borderRadius:12,border:'1px solid var(--line)',background:'#fff',fontWeight:800,cursor:'pointer'}}>{tr(lang,'Create account','অ্যাকাউন্ট তৈরি করুন')}</button>
+          </>}
+        </span></>}
+      </span>
       <button className="iconbtn" onClick={()=>setCartOpen(true)} aria-label={tr(lang,'Shopping bag','কেনাকাটার ব্যাগ')}><ShoppingBag size={18}/>{count>0&&<span className="cartcount">{count}</span>}</button>
       <a className="btn btn-black ordernow" style={{padding:'12px 22px'}} href={wa(tr(lang,'Assalamu alaikum! I want to order a saree.','আসসালামু আলাইকুম! আমি একটি শাড়ি অর্ডার করতে চাই।'))} target="_blank" rel="noreferrer"><MessageCircle size={16}/> {tr(lang,'Order Now','এখনই অর্ডার করুন')}</a>
     </div>
@@ -152,6 +178,20 @@ export default function Chrome({children}){
     <a className="btn btn-wa" target="_blank" rel="noreferrer" href={wa(tr(lang,`Assalamu alaikum! I just placed COD order ${placed.id}.`,`আসসালামু আলাইকুম! আমি ক্যাশ অন ডেলিভারিতে অর্ডার করেছি: ${placed.id}।`))}><MessageCircle size={17}/> {tr(lang,'WhatsApp','হোয়াটসঅ্যাপ')}</a></div>
     <div><button className="btn btn-line" style={{marginTop:13}} onClick={()=>setPlaced(null)}>{tr(lang,'Continue Shopping','কেনাকাটা চালিয়ে যান')}</button></div>
   </div></div></>}
+
+  {authOpen&&<><div className="overlay" onClick={()=>setAuthOpen(false)}/><div className="modal"><div className="modal-card" style={{maxWidth:440,padding:34}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><h3 style={{fontSize:26}}>{authMode==='signup'?tr(lang,'Create account','অ্যাকাউন্ট তৈরি করুন'):tr(lang,'Welcome back','আবার স্বাগতম')}</h3>
+      <button className="iconbtn" onClick={()=>setAuthOpen(false)} aria-label={tr(lang,'Close','বন্ধ করুন')}><X size={18}/></button></div>
+    <form onSubmit={submitAuth} style={{display:'grid',gap:14,marginTop:20}}>
+      {authMode==='signup'&&<><div><label>{tr(lang,'Full name','পুরো নাম')}</label><input required value={authForm.name} onChange={e=>setAuthForm({...authForm,name:e.target.value})}/></div>
+      <div><label>{tr(lang,'Mobile / WhatsApp (optional)','মোবাইল / হোয়াটসঅ্যাপ (ঐচ্ছিক)')}</label><input value={authForm.phone} onChange={e=>setAuthForm({...authForm,phone:e.target.value})} placeholder="01XXXXXXXXX"/></div></>}
+      <div><label>{tr(lang,'Email','ইমেইল')}</label><input type="email" required value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})}/></div>
+      <div><label>{tr(lang,'Password','পাসওয়ার্ড')}</label><input type="password" required minLength={6} value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})}/></div>
+      {authErr&&<p style={{color:'#c0392b',fontWeight:700}}>{authErr}</p>}
+      <button className="btn btn-black" disabled={authBusy}>{authBusy?tr(lang,'Please wait…','অপেক্ষা করুন…'):authMode==='signup'?tr(lang,'Create account','অ্যাকাউন্ট তৈরি করুন'):tr(lang,'Sign in','সাইন ইন')}</button>
+      <button type="button" onClick={()=>{setAuthMode(authMode==='signup'?'signin':'signup');setAuthErr('')}} style={{border:'none',background:'transparent',fontWeight:800,cursor:'pointer',color:'var(--muted)'}}>
+        {authMode==='signup'?tr(lang,'Already have an account? Sign in','অ্যাকাউন্ট আছে? সাইন ইন করুন'):tr(lang,'New here? Create account','নতুন? অ্যাকাউন্ট তৈরি করুন')}</button>
+    </form></div></div></>}
 
   <Iris/>
   </ShopCtx.Provider>);
