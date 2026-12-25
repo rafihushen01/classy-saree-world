@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {Sparkles,X,Send,Mic,Volume2,MessageCircle,Pause,Play,Trash2} from 'lucide-react';
+import {Sparkles,X,Send,Mic,Volume2,MessageCircle,Pause,Play,Trash2,ImagePlus} from 'lucide-react';
+import {extractImageFeatures} from '../lib/iris-image-search';
 import products from '../data/products.json';
 import {createOrder,findOrders} from '../lib/csw-store';
 import {useLang,tr,getLang,setLang,statusName} from '../lib/lang';
@@ -9,8 +10,8 @@ const WA='8801334996622';
 const waLink=(t)=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const greet=(lang)=>tr(lang,'Assalamu alaikum, Mam.','আসসালামু আলাইকুম, ম্যাম।');
 const defaultChips=(lang)=>tr(lang,
-  ['Show best sellers','Suggest by budget','I want a wedding look','Send wholesale catalogue','Track my order'],
-  ['সেরা বিক্রিত শাড়ি দেখাও','বাজেট অনুযায়ী সাজাও','বিয়ের লুক চাই','পাইকারি ক্যাটালগ দিন','অর্ডার ট্র্যাক করব']);
+  ['Show best sellers','Suggest by budget','📷 Search by photo','I want a wedding look','Send wholesale catalogue','Track my order'],
+  ['সেরা বিক্রিত শাড়ি দেখাও','বাজেট অনুযায়ী সাজাও','📷 ছবি দিয়ে খুঁজুন','বিয়ের লুক চাই','পাইকারি ক্যাটালগ দিন','অর্ডার ট্র্যাক করব']);
 const areaLabel=(lang,a)=>a==='Inside Dhaka'?tr(lang,'Inside Dhaka','ঢাকার ভিতরে'):a==='Outside Dhaka'?tr(lang,'Outside Dhaka','ঢাকার বাইরে'):a;
 
 // Iris recipe reuse: persona + adapter over the live catalog (Classy Saree World).
@@ -142,7 +143,33 @@ export default function Iris(){
   const [msgs,setMsgs]=useState([{from:'bot',text:greeting('en')}]);
   const [chips,setChips]=useState(()=>defaultChips('en')); const [input,setInput]=useState(''); const [typing,setTyping]=useState(false);
   const [listening,setListening]=useState(false); const [recState,setRecState]=useState('idle'); const [transcript,setTranscript]=useState(''); const [recSecs,setRecSecs]=useState(0); const [bars,setBars]=useState(()=>Array(24).fill(6)); const recStateRef=useRef('idle'); const finalRef=useRef(''); const timerRef=useRef(null); const mediaRef=useRef(null); const recModeRef=useRef('sr'); const noticeRef=useRef({key:'',at:0}); const [transcribing,setTranscribing]=useState(false); const [voiceReply,setVoiceReply]=useState(false);
-  const ctxRef=useRef({}); const honorRef=useRef('Mam'); const lastCardsRef=useRef([]); const pendingRef=useRef(null); const boxRef=useRef(null); const recRef=useRef(null);
+  const ctxRef=useRef({}); const honorRef=useRef('Mam'); const lastCardsRef=useRef([]); const pendingRef=useRef(null); const boxRef=useRef(null); const recRef=useRef(null); const fileRef=useRef(null);
+  // Universal image search: photo -> perceptual embedding -> exact/similar cards.
+  const sendImage=async(file)=>{
+    if(!file)return;
+    const preview=URL.createObjectURL(file);
+    setMsgs(m=>[...m,{from:'me',text:T('📷 Find this saree','📷 এই শাড়িটি খুঁজুন'),image:preview}]);setTyping(true);
+    try{
+      const feats=await extractImageFeatures(file);
+      // Embeddings for admin-added products (not in seed index), cached locally.
+      let extra={};try{extra=JSON.parse(localStorage.getItem('csw-img-emb')||'{}')}catch{}
+      const missing=liveProducts().filter(p=>p.active!==false&&p.id>60&&!extra[String(p.id)]&&p.img);
+      for(const p of missing.slice(0,30)){
+        try{const b=await (await fetch(p.img)).blob();extra[String(p.id)]=await extractImageFeatures(b)}catch{}
+      }
+      try{localStorage.setItem('csw-img-emb',JSON.stringify(extra))}catch{}
+      const r=await fetch('/api/iris/image-search',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...feats,extra})});
+      const d=await r.json().catch(()=>({}));setTyping(false);
+      const cards=(d.cards||[]).map(c=>liveProducts().find(p=>String(p.id)===String(c.id))||c);
+      if(!cards.length){botSay(T(`Sorry Mam, I could not match that photo 🌸 Please send a clearer saree photo, or tell me the colour and budget.`,`দুঃখিত ম্যাম, ছবিটি মেলাতে পারলাম না 🌸 আরও স্পষ্ট শাড়ির ছবি পাঠান, অথবা রঙ ও বাজেট বলুন।`),{chips:defaultChips(lang)});return}
+      botSay(d.exact
+        ?T(`Found it, Mam! ✨ This exact saree is in our collection — first card below, with closest matches after it 👇 Prices are on the cards. Say "order the first one" and I will place the order.`,
+           `পেয়েছি, ম্যাম! ✨ ঠিক এই শাড়িটিই আমাদের সংগ্রহে আছে — প্রথম কার্ডে, তারপর সবচেয়ে কাছাকাছি মিলগুলো 👇 দাম কার্ডেই দেওয়া আছে। "প্রথমটি অর্ডার দিন" বললেই অর্ডার করে দিচ্ছি।`)
+        :T(`Mam, the exact one is not in our running collection 🌸 But these are the closest in colour, texture and pattern — pictures with prices below 👇`,
+           `ম্যাম, ঠিক এইটি এখন আমাদের চলমান সংগ্রহে নেই 🌸 তবে রঙ, বুনন ও নকশায় সবচেয়ে কাছাকাছি এগুলো — দামসহ ছবি নিচে দেওয়া হলো 👇`),
+        {cards,chips:T(['Order the first one','Show more like this','Suggest by budget'],['প্রথমটি অর্ডার দিন','এরকম আরও দেখাও','বাজেট অনুযায়ী সাজাও'])});
+    }catch{setTyping(false);botSay(T(`Sorry Mam, I could not read that photo 🌸 Please try another image.`,`দুঃখিত ম্যাম, ছবিটি পড়তে পারলাম না 🌸 অন্য ছবি দিয়ে চেষ্টা করুন।`),{chips:defaultChips(lang)})}
+  };
   // Follow site language: refresh greeting (if untouched) and chips on switch.
   useEffect(()=>{setChips(defaultChips(lang));setMsgs(ms=>(ms.length===1&&ms[0].from==='bot')?[{from:'bot',text:greeting(lang)}]:ms)},[lang]);
   useEffect(()=>{boxRef.current?.scrollTo({top:1e6,behavior:'smooth'})},[msgs,typing,open]);
@@ -236,6 +263,7 @@ export default function Iris(){
   };
   const send=(text)=>{
     const t=(text||input).trim(); if(!t)return;
+    if(/search by photo|ছবি দিয়ে খুঁজুন/i.test(t)){fileRef.current?.click();return}
     // Dynamic honorific: wife/bou er jonno -> Sir; husband/jamai/nijer jonno (female buyer) -> Mam
     if(/wife|bou|বউ|স্ত্রী|girlfriend|meye bondhu|মেয়ে বন্ধু|bon er jonno|বোনের জন্য|ma er jonno|মায়ের জন্য/i.test(t)){honorRef.current='Sir';ctxRef.current.honor='Sir'}
     else if(/husband|jamai|জামাই|স্বামী|nijer jonno|নিজের জন্য|ami (meye|mohila)|আমি (মেয়ে|মহিলা)/i.test(t)){honorRef.current='Mam';ctxRef.current.honor='Mam'}
@@ -340,6 +368,7 @@ export default function Iris(){
     </div>
     <div ref={boxRef} style={{flex:1,overflowY:'auto',padding:16,display:'flex',flexDirection:'column',gap:10,background:'#fffdf7'}}>
       {msgs.map((m,i)=><div key={i} style={{display:'flex',flexDirection:'column',gap:8,alignSelf:m.from==='me'?'flex-end':'flex-start',maxWidth:m.cards&&m.cards.length?'100%':'86%',width:m.cards&&m.cards.length?'100%':'auto'}}>
+        {m.image&&<img src={m.image} alt="" style={{width:150,aspectRatio:'3/4',objectFit:'cover',borderRadius:12,alignSelf:'flex-end'}}/>}
         <div className={`msg ${m.from}`} style={{maxWidth:'100%'}}>{m.text}</div>
         {m.links&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{m.links.map(l=><a key={l.label} href={l.href} {...(l.external?{target:'_blank',rel:'noreferrer'}:{})} style={{background:'var(--black)',color:'var(--gold2)',fontWeight:800,fontSize:12.5,padding:'10px 15px',borderRadius:999}}>{l.label}</a>)}</div>}
         {m.cards&&m.cards.length>0&&<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,width:'100%'}}>
@@ -365,6 +394,8 @@ export default function Iris(){
     {recState!=='idle'&&transcript&&<div style={{padding:'8px 16px 0',fontSize:13.5,color:'#333',background:'#fff'}}><span style={{opacity:.55,fontWeight:700}}>{T('Voice: ','কণ্ঠ: ')}</span>{transcript}</div>}
     <div style={{padding:12,borderTop:'1px solid var(--line)',display:'flex',gap:8,alignItems:'center',background:recState!=='idle'?'#f0f2f5':'#fff'}}>
       {recState==='idle'?<>
+      <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}} onChange={e=>{sendImage(e.target.files?.[0]);e.target.value=''}}/>
+      <button className="iconbtn" onClick={()=>fileRef.current?.click()} aria-label={T('Search by photo','ছবি দিয়ে খুঁজুন')} title={T('Send a saree photo — Iris finds exact / similar','শাড়ির ছবি পাঠান — আইরিস ঠিক এইটি / কাছাকাছি খুঁজে দেবে')} style={{background:'#fff',color:'var(--black)',border:'1px solid var(--line)',flex:'none'}}><ImagePlus size={18}/></button>
       <button className="iconbtn" onClick={listen} aria-label={T('Voice record','কণ্ঠ রেকর্ড')} title={T('Voice record (English)','কণ্ঠ রেকর্ড (বাংলা)')} style={{background:'#00a884',color:'#fff',borderColor:'#00a884',flex:'none'}}><Mic size={18}/></button>
       <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder={T('Speak or type — saree, order, track…','বলুন বা লিখুন — শাড়ি, অর্ডার, ট্র্যাক…')} style={{borderRadius:999,minWidth:0,flex:1}}/>
       <button className="iconbtn" style={{background:input.trim()?'#00a884':'var(--black)',color:'#fff',flex:'none',opacity:input.trim()?1:.45}} onClick={()=>send()} aria-label={T('Send','পাঠান')} disabled={!input.trim()}><Send size={18}/></button>
