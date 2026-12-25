@@ -45,8 +45,11 @@ label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:upperca
 .hero{display:block;width:100%;background:#171310}
 .hero-copy{display:flex;flex-direction:column;justify-content:center;padding:64px 24px 64px max(24px,calc((100vw - 1320px)/2 + 24px))}
 .hero-img{position:relative;overflow:hidden;width:100%;height:calc(100svh - 76px);min-height:540px;background:#171310}
-.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:0;transition:opacity 1.2s ease-in-out;will-change:opacity}
-.hero-img img.on{opacity:1;z-index:2}.hero-img img.prev{opacity:1;z-index:1}
+.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease-in-out;will-change:opacity}
+.hero-slide.on{opacity:1;z-index:2}.hero-slide.prev{opacity:1;z-index:1}
+.hero-slide img{position:absolute;inset:0;width:100%;height:100%}
+.hero-bg{object-fit:cover;object-position:center 22%;filter:blur(28px) brightness(.72) saturate(1.15);transform:scale(1.12)}
+.hero-fg{object-fit:contain;object-position:center center}
 .hero-dots{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
 .hero-dots button{width:7px;height:7px;border-radius:99px;border:none;background:rgba(255,255,255,.55);padding:0;transition:.3s}.hero-dots button.on{width:22px;background:var(--gold2)}
 .promise{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 24px;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line)}
