@@ -22,13 +22,13 @@ const FEEDBACK=[
  {area:'Barishal',text:'Live-e dekhe order korechilam, saree hate peye bujhlam imported quality sotti-i alada.'},
 ];
 
-function FlipDigit({d,delay=0}){
-  const [on,setOn]=useState(false);const ref=useRef(null);
-  useEffect(()=>{const el=ref.current;if(!el)return;const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){setOn(true);io.disconnect()}},{threshold:.4});io.observe(el);return()=>io.disconnect()},[]);
-  return(<span className="fd" ref={ref}><span style={{transform:on?`translateY(-${d*1.15}em)`:'translateY(0)',transitionDelay:`${delay}ms`}}>{[0,1,2,3,4,5,6,7,8,9].map(n=><span key={n} style={{display:'block',height:'1.15em'}}>{n}</span>)}</span></span>);
-}
-function FlipNum({value}){ // e.g. "190K+" flipping digits like Shukran stats
-  let di=0;return(<span className="flipnum" aria-label={value}>{value.split('').map((c,i)=>/\d/.test(c)?<FlipDigit key={i} d={+c} delay={(di++)*140}/>:<span key={i}>{c}</span>)}</span>);
+function FlipNum({value}){ // Shukran-style smooth count-up: 0 -> value, easeOutExpo ~2s, suffix kept
+  const m=String(value).match(/^([\d,]+(?:\.\d+)?)(.*)$/);const target=m?parseFloat(m[1].replace(/,/g,'')):0;const suffix=m?m[2]:'';const comma=m&&m[1].includes(',');
+  const [n,setN]=useState(0);const ref=useRef(null);
+  useEffect(()=>{const el=ref.current;if(!el)return;let raf;const io=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;io.disconnect();
+    const t0=performance.now(),dur=2000;const tick=t=>{const p=Math.min(1,(t-t0)/dur);const eased=1-Math.pow(2,-10*p);setN(Math.round(target*(p===1?1:eased)));if(p<1)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)},{threshold:.4});
+    io.observe(el);return()=>{io.disconnect();cancelAnimationFrame(raf)}},[target]);
+  return(<span ref={ref} className="countnum" aria-label={value}>{comma?n.toLocaleString('en-US'):n}{suffix}</span>);
 }
 
 export default function Home(){
@@ -59,11 +59,7 @@ export default function Home(){
         <a href="#shop" className="btn btn-black">Shop {products.length} Sarees</a>
         <a href="#wholesale" className="btn btn-line">Wholesale</a>
       </div>
-      <div style={{display:'flex',gap:34,marginTop:44,flexWrap:'wrap'}}>
-        {(content?.stats?.length?content.stats:[{value:'190K+',label:'Facebook followers'},{value:'60',label:'Running designs'},{value:'64',label:'Districts · COD'}]).map((s,i)=>(
-          <div key={i}><div className="serif" style={{fontSize:30,fontWeight:700}}><FlipNum value={String(s.value)}/></div>
-          <div style={{fontSize:11.5,letterSpacing:'.14em',textTransform:'uppercase',color:'var(--muted)',fontWeight:700,marginTop:2}}>{s.label}</div></div>))}
-      </div>
+
     </div>
     <div className="hero-img" onTouchStart={e=>touchX.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-(touchX.current??0);if(Math.abs(dx)>40)setHeroIdx(i=>(i+(dx<0?1:heroImgs.length-1))%heroImgs.length)}}>
       {heroImgs.map((src,i)=><img key={src} src={src} alt="Classy Saree World imported saree" className={i===heroIdx?'on':''} draggable={false}/>)}
@@ -75,6 +71,14 @@ export default function Home(){
 
   <section style={{background:'#fff',borderBottom:'1px solid var(--line)'}}>
     <div className="wrap promise"><span>Cash on Delivery — সারা দেশে</span><span>Authentic Imported</span><span>Retail &amp; Wholesale</span><span>Mirpur 10 Showroom</span></div>
+  </section>
+
+  <section style={{background:'#14100c',color:'#fff'}}>
+    <div className="wrap" style={{display:'flex',gap:34,flexWrap:'wrap',justifyContent:'space-between',padding:'44px 20px'}}>
+      {(content?.stats?.length?content.stats:[{value:'190K+',label:'Facebook followers'},{value:'60',label:'Running designs'},{value:'64',label:'Districts · COD'}]).map((s,i)=>(
+        <div key={i}><div className="serif" style={{fontSize:'clamp(36px,5vw,54px)',fontWeight:700,color:'var(--gold2,#d8b36a)',lineHeight:1.1}}><FlipNum value={String(s.value)}/></div>
+        <div style={{fontSize:11.5,letterSpacing:'.16em',textTransform:'uppercase',color:'rgba(255,255,255,.65)',fontWeight:700,marginTop:6}}>{s.label}</div></div>))}
+    </div>
   </section>
 
   {/* COLLECTIONS */}

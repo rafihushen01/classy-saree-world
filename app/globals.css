@@ -120,6 +120,4 @@ td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 .dragcard{flex:0 0 min(300px,72vw);scroll-snap-align:start;background:#fff;border:1px solid var(--line);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
 .dragcard:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 24px 48px rgba(60,40,5,.16)}
 .dragcard img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block}
-.flipnum{display:inline-flex;overflow:hidden;line-height:1.15;vertical-align:bottom}
-.flipnum .fd{display:inline-block;height:1.15em;overflow:hidden}
-.flipnum .fd span{display:block;height:1.15em;transition:transform 1.6s cubic-bezier(.22,1,.36,1)}
+.countnum{font-variant-numeric:tabular-nums}
