@@ -5,6 +5,7 @@ import {usePathname} from 'next/navigation';
 import {Search,ShoppingBag,Heart,X,Plus,Minus,Trash2,MessageCircle,Home,LayoutGrid,PackageCheck} from 'lucide-react';
 import {wa,COLLECTIONS} from '../lib/catalog';
 import Iris from './Iris';
+import {createOrder,getSettings} from '../lib/csw-store';
 
 const ShopCtx=createContext(null);
 export const useShop=()=>useContext(ShopCtx);
@@ -25,7 +26,7 @@ export function ProductCard({p}){
       <Link href={`/product/${p.id}`}><h3>{p.name}</h3></Link>
       <div className="sub"><span>{p.color} · {p.sku}</span>
       <span style={{fontWeight:800,color:p.stock<=5?'#9b1b30':'var(--green)'}}>{p.stock<=5?`Only ${p.stock} left`:'In stock'}</span></div>
-      <div style={{fontSize:13.5,fontWeight:800,marginTop:5}}>Price on request · COD</div>
+      <div style={{fontSize:13.5,fontWeight:800,marginTop:5}}>{p.price?('৳'+Number(p.price).toLocaleString()+' · COD'):'Price on request · COD'}</div>
     </div>
   </article>);
 }
@@ -34,7 +35,7 @@ export default function Chrome({children}){
   const path=usePathname();const isAdmin=path?.startsWith('/admin');const isPdp=path?.startsWith('/product/');
   const [cart,setCart]=useState([]);const [wish,setWish]=useState([]);
   const [cartOpen,setCartOpen]=useState(false);const [checkout,setCheckout]=useState(false);const [placed,setPlaced]=useState(null);
-  const [form,setForm]=useState({name:'',phone:'',address:'',area:'Inside Dhaka'});
+  const [form,setForm]=useState({name:'',phone:'',address:'',area:'Inside Dhaka',coupon:''});const settings=typeof window!=='undefined'?getSettings():{insideDhakaCharge:80,outsideDhakaCharge:150};
   const [ready,setReady]=useState(false);
   useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem('csw-cart')||'[]'));setWish(JSON.parse(localStorage.getItem('csw-wish')||'[]'))}catch{}setReady(true)},[]);
   useEffect(()=>{if(ready)localStorage.setItem('csw-cart',JSON.stringify(cart))},[cart,ready]);
@@ -43,8 +44,7 @@ export default function Chrome({children}){
   const toggleWish=(id)=>setWish(w=>w.includes(id)?w.filter(x=>x!==id):[...w,id]);
   const count=cart.reduce((a,c)=>a+c.qty,0);
   const placeOrder=(e)=>{e.preventDefault();
-    const order={id:'CSW-ORD-'+Date.now().toString().slice(-6),...form,items:cart.map(i=>({sku:i.sku,name:i.name,qty:i.qty})),status:'Pending confirmation',at:new Date().toISOString()};
-    try{const all=JSON.parse(localStorage.getItem('csw-orders')||'[]');all.unshift(order);localStorage.setItem('csw-orders',JSON.stringify(all))}catch{}
+    const order=createOrder({...form,items:cart,source:'Website'});
     setPlaced(order);setCart([]);setCheckout(false);setCartOpen(false);};
 
   if(isAdmin)return <ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}>{children}</ShopCtx.Provider>;
@@ -58,7 +58,7 @@ export default function Chrome({children}){
       <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>Stay stylish · Stay new</span></span></Link>
     <nav className="mainnav">
       <Link href="/#shop">Shop</Link><Link href="/#collections">Collections</Link><Link href="/#videos">Videos</Link>
-      <Link href="/#wholesale">Wholesale</Link><Link href="/#showroom">Showroom</Link>
+      <Link href="/#wholesale">Wholesale</Link><Link href="/track">Track Order</Link><Link href="/#showroom">Showroom</Link>
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
       <Link className="iconbtn" href="/#shop" aria-label="Search sarees"><Search size={18}/></Link>
@@ -77,14 +77,14 @@ export default function Chrome({children}){
       <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Collections</h4>
         {COLLECTIONS.slice(1).map(c=><Link key={c} href="/#shop" style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5}}>{c}</Link>)}</div>
       <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Customer Care</h4>
-        {[['Cash on Delivery','/#shop'],['Wholesale enquiry','/#wholesale'],['Customer reviews','/#reviews'],['Showroom & directions','/#showroom'],['Watch our videos','/#videos']].map(([t,h])=>
+        {[['Track your order','/track'],['Cash on Delivery','/#shop'],['Wholesale enquiry','/#wholesale'],['Customer reviews','/#reviews'],['Showroom & directions','/#showroom'],['Watch our videos','/#videos']].map(([t,h])=>
         <Link key={t} href={h} style={{display:'block',opacity:.85,marginBottom:10,fontSize:14.5}}>{t}</Link>)}</div>
       <div><h4 style={{color:'var(--gold2)',marginBottom:16,letterSpacing:'.14em',fontSize:13,textTransform:'uppercase'}}>Contact</h4>
         <p style={{opacity:.85,lineHeight:1.85,fontSize:14.5}}>Mirpur 10 Metro Station, Pillar 242,<br/>BFC Restaurant Building, Lift 12, Dhaka<br/>Mobile: 01726-245057<br/>WhatsApp: +880 1334-996622</p>
         <a href="https://www.facebook.com/Classysareeworld" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800,display:'inline-block',marginTop:10}}>Facebook · 190K followers →</a></div>
     </div>
     <div className="wrap" style={{borderTop:'1px solid #33291a',marginTop:40,paddingTop:20,fontSize:13,opacity:.6,display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:10}}>
-      <span>© {new Date().getFullYear()} Classy Saree World · Sister concern of Classy Fashion</span><span>Cash on Delivery · সারা দেশে</span></div>
+      <span>© {new Date().getFullYear()} Classy Saree World · Sister concern of Classy Fashion</span><span>Cash on Delivery · সারা দেশে</span><span>Design and Developed by <a href="https://devrafikhan01.vercel.app" target="_blank" rel="noreferrer" style={{color:'var(--gold2)',fontWeight:800}}>Mohammad Rafi Khan</a></span></div>
   </footer>
 
   {!isPdp&&<nav className="mobilenav">
@@ -119,7 +119,9 @@ export default function Chrome({children}){
       <div><label>Full name</label><input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></div>
       <div><label>Mobile / WhatsApp</label><input required value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="01XXXXXXXXX"/></div>
       <div><label>Full address</label><textarea required rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="House, road, area, district"/></div>
-      <div><label>Delivery zone</label><select value={form.area} onChange={e=>setForm({...form,area:e.target.value})}><option>Inside Dhaka</option><option>Outside Dhaka</option></select></div>
+      <div><label>Delivery zone</label><select value={form.area} onChange={e=>setForm({...form,area:e.target.value})}><option>Inside Dhaka</option><option>Outside Dhaka</option></select>
+      <div style={{fontSize:13,color:'var(--muted)',marginTop:6}}>Delivery charge: ৳{form.area==='Outside Dhaka'?settings.outsideDhakaCharge:settings.insideDhakaCharge} · COD</div></div>
+      <div><label>Coupon code (optional)</label><input value={form.coupon} onChange={e=>setForm({...form,coupon:e.target.value})} placeholder="CLASSY10 / FREEDEL"/></div>
       <button className="btn btn-black">Confirm COD Order</button>
     </form>}</>}
   </aside></>}
@@ -128,7 +130,10 @@ export default function Chrome({children}){
     <PackageCheck size={50} color="var(--gold)" style={{margin:'0 auto'}}/>
     <h3 style={{fontSize:29,margin:'16px 0 10px'}}>Order placed, {placed.name.split(' ')[0]}!</h3>
     <p style={{color:'var(--muted)',lineHeight:1.7}}>Order <b>{placed.id}</b> received. We'll call/WhatsApp <b>{placed.phone}</b> to confirm price &amp; delivery. Pay cash when your saree arrives.</p>
-    <a className="btn btn-wa" style={{marginTop:22}} target="_blank" rel="noreferrer" href={wa(`Assalamu alaikum! I just placed COD order ${placed.id}.`)}><MessageCircle size={17}/> Confirm on WhatsApp</a>
+    <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap',marginTop:22}}>
+    <a className="btn btn-black" href={`/invoice/${placed.id}`}>Invoice / Print</a>
+    <a className="btn btn-line" href={`/track?q=${placed.id}`}>Track Order</a>
+    <a className="btn btn-wa" target="_blank" rel="noreferrer" href={wa(`Assalamu alaikum! I just placed COD order ${placed.id}.`)}><MessageCircle size={17}/> WhatsApp</a></div>
     <div><button className="btn btn-line" style={{marginTop:13}} onClick={()=>setPlaced(null)}>Continue Shopping</button></div>
   </div></div></>}
 

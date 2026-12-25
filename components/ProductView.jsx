@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {ShoppingBag,MessageCircle,Heart,Minus,Plus,Truck,RefreshCcw,Store,ShieldCheck,ChevronDown,Share2,Check,X,Star} from 'lucide-react';
 import {wa,detail,swatch} from '../lib/catalog';
@@ -10,7 +10,7 @@ const VIEWS=[{label:'Full drape',pos:'top center',scale:1},{label:'Border detail
 export default function ProductView({p,similar}){
   const {addCart,wish,toggleWish,setCartOpen}=useShop();
   const [view,setView]=useState(0);const [qty,setQty]=useState(1);const [zoom,setZoom]=useState(false);
-  const [openAcc,setOpenAcc]=useState(0);const [copied,setCopied]=useState(false);
+  const [openAcc,setOpenAcc]=useState(0);const [price,setPrice]=useState(p.price||null);const [inactive,setInactive]=useState([]);useEffect(()=>{try{const adm=JSON.parse(localStorage.getItem('csw-products')||'[]');setInactive(adm.filter(x=>x.active===false).map(x=>x.id));const a=(JSON.parse(localStorage.getItem('csw-products')||'[]')).find(x=>x.id===p.id);if(a)setPrice(a.price||null)}catch{}},[p.id]);const [copied,setCopied]=useState(false);
   const d=detail(p);const wished=wish.includes(p.id);
   const msg=`Assalamu alaikum! I want this saree:\n${p.name} (${p.sku})\nCollection: ${p.collection} · Colour: ${p.color}\nQuantity: ${qty}\nPlease tell me the price & delivery charge.`;
   const share=async()=>{try{await navigator.clipboard.writeText(window.location.href);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{}};
@@ -50,7 +50,7 @@ export default function ProductView({p,similar}){
 
         <div style={{borderTop:'1px solid var(--line)',borderBottom:'1px solid var(--line)',padding:'20px 0',margin:'22px 0'}}>
           <div style={{display:'flex',alignItems:'baseline',gap:14,flexWrap:'wrap'}}>
-            <span className="serif" style={{fontSize:30,fontWeight:700}}>Price on request</span>
+            <span className="serif" style={{fontSize:30,fontWeight:700}}>{price?("৳"+Number(price).toLocaleString()):"Price on request"}</span>
             <span style={{background:'var(--cream)',padding:'6px 12px',fontSize:12,fontWeight:800,letterSpacing:'.08em',textTransform:'uppercase'}}>Cash on Delivery</span>
           </div>
           <p style={{color:'var(--muted)',lineHeight:1.7,marginTop:10,fontSize:15}}>Retail &amp; wholesale price confirmed instantly on WhatsApp — the same way our Facebook customers order every day. No advance, pay when your saree arrives.</p>
@@ -109,7 +109,7 @@ export default function ProductView({p,similar}){
         <h2 style={{fontSize:'clamp(28px,4vw,42px)',marginTop:10}}>You may also like</h2>
         <p style={{color:'var(--muted)',marginTop:8}}>More from {p.collection} &amp; similar running designs</p>
       </div>
-      <div className="pgrid">{similar.map(s=><ProductCard key={s.id} p={s}/>)}</div>
+      <div className="pgrid">{similar.filter(x=>!inactive.includes(x.id)).map(s=><ProductCard key={s.id} p={s}/>)}</div>
       <div style={{textAlign:'center',marginTop:40}}><Link className="btn btn-line" href="/#shop">View All 60 Sarees</Link></div>
     </section>
 

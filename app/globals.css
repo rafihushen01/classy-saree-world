@@ -49,7 +49,7 @@ label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:upperca
 .hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:0;transition:opacity 1.1s}
 .hero-img img.on{opacity:1}
 .hero-dots{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
-.hero-dots button{width:26px;height:3px;background:rgba(255,255,255,.55);padding:0}.hero-dots button.on{background:#fff}
+.hero-dots button{width:7px;height:7px;border-radius:99px;border:none;background:rgba(255,255,255,.55);padding:0;transition:.3s}.hero-dots button.on{width:22px;background:var(--gold2)}
 .promise{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 24px;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line)}
 .coltile{position:relative;overflow:hidden;aspect-ratio:3/4;display:block;text-align:left;padding:0;width:100%}
 .coltile img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .9s cubic-bezier(.22,1,.36,1)}
@@ -115,3 +115,11 @@ td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
  .btn{padding:14px 20px}
  .gthumbs button{width:60px}
 }
+.dragrail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 24px 22px;cursor:grab;scrollbar-width:none}
+.dragrail::-webkit-scrollbar{display:none}
+.dragcard{flex:0 0 min(300px,72vw);scroll-snap-align:start;background:#fff;border:1px solid var(--line);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.dragcard:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 24px 48px rgba(60,40,5,.16)}
+.dragcard img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block}
+.flipnum{display:inline-flex;overflow:hidden;line-height:1.15;vertical-align:bottom}
+.flipnum .fd{display:inline-block;height:1.15em;overflow:hidden}
+.flipnum .fd span{display:block;height:1.15em;transition:transform 1.6s cubic-bezier(.22,1,.36,1)}
