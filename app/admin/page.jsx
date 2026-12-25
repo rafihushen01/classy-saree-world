@@ -124,7 +124,7 @@ export default function Admin(){
             <H>{tr(lang,'Top collections (ordered)','শীর্ষ কালেকশন (অর্ডার অনুযায়ী)')}</H>{topCols.map(([c,n])=><div key={c} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><span>{colName(lang,c)}</span><b>{n} {tr(lang,'pcs','টি')}</b></div>)}</Card>
           <Card><H>{tr(lang,'Recent orders','সাম্প্রতিক অর্ডার')}</H>{orders.slice(0,6).map(o=><div key={o.id} style={{display:'flex',gap:10,justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--line)',fontSize:14}}><span><b>{o.id}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{o.name} · {o.source||'Website'}</div></span><span style={{fontWeight:800,fontSize:12.5,textAlign:'right'}}>{statusName(lang,o.status)}</span></div>)}
             <button className="btn btn-dark" style={{marginTop:16}} onClick={()=>go('orders')}>{tr(lang,'Manage orders','অর্ডার পরিচালনা করুন')}</button></Card>
-          <Card><H>⚠ {tr(lang,'Low stock — reorder soon','কম স্টক — শীঘ্রই আবার অর্ডার করুন')}</H>{low.slice(0,7).map(p=><div key={p.id} style={{display:'flex',gap:12,alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--line)'}}><img src={p.img} alt="" style={{width:42,height:52,objectFit:'cover',objectPosition:'top',borderRadius:8}}/><span style={{flex:1,fontSize:14}}><b>{p.name}</b> <span style={{color:'var(--muted)'}}>({p.sku})</span></span><b style={{color:'#c0392b'}}>{stock[p.id]??p.stock} {tr(lang,'pcs','টি')}</b></div>)}</Card>
+          <Card><H>⚠ {tr(lang,'Low stock — reorder soon','কম স্টক — শীঘ্রই আবার অর্ডার করুন')}</H>{low.slice(0,7).map(p=><div key={p.id} style={{display:'flex',gap:12,alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--line)'}}><img src={p.img} alt="" style={{width:42,height:52,objectFit:'cover',objectPosition:'center 18%',borderRadius:8}}/><span style={{flex:1,fontSize:14}}><b>{p.name}</b> <span style={{color:'var(--muted)'}}>({p.sku})</span></span><b style={{color:'#c0392b'}}>{stock[p.id]??p.stock} {tr(lang,'pcs','টি')}</b></div>)}</Card>
         </div></>}
 
       {tab==='orders'&&<Card style={{padding:0,overflow:'hidden'}}>
@@ -170,7 +170,7 @@ export default function Admin(){
           <input placeholder={tr(lang,'Colour','রং')} value={pf.color} onChange={e=>setPf({...pf,color:e.target.value})}/>
           <div style={{display:'grid',gap:8}}><input placeholder={tr(lang,'Image URL','ছবির URL')} value={pfPreview?'':pf.img} onChange={e=>{setPfFile(null);setPfPreview('');setPf({...pf,img:e.target.value})}}/>
           <label className="btn btn-line" style={{padding:'10px 14px',fontSize:13,cursor:'pointer',justifyContent:'center'}}><ImagePlus size={16}/> {tr(lang,'Choose photo','ছবি বেছে নিন')}<input type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setPfFile(f);setPfPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
-          {(pfPreview||pf.img)&&(pfFile?.type?.startsWith('video')?<video src={pfPreview} controls style={{width:120,height:92,objectFit:'cover',borderRadius:10}}/>:<img src={pfPreview||pf.img} alt="" style={{width:74,height:92,objectFit:'cover',objectPosition:'top',borderRadius:10}}/>)}</div>
+          {(pfPreview||pf.img)&&(pfFile?.type?.startsWith('video')?<video src={pfPreview} controls style={{width:120,height:92,objectFit:'cover',borderRadius:10}}/>:<img src={pfPreview||pf.img} alt="" style={{width:74,height:92,objectFit:'cover',objectPosition:'center 18%',borderRadius:10}}/>)}</div>
           <input type="number" placeholder={tr(lang,'Stock','স্টক')} value={pf.stock} onChange={e=>setPf({...pf,stock:Number(e.target.value)})}/>
           <input type="number" min="0" placeholder={tr(lang,'Price ৳ (blank = Price on request)','দাম ৳ (খালি = দাম জানতে যোগাযোগ করুন)')} value={pf.price||''} onChange={e=>setPf({...pf,price:e.target.value?Number(e.target.value):''})}/>
           <input placeholder={tr(lang,'Badge (optional)','ব্যাজ (ঐচ্ছিক)')} value={pf.badge} onChange={e=>setPf({...pf,badge:e.target.value})}/>
@@ -188,7 +188,7 @@ export default function Admin(){
         <input placeholder={tr(lang,'Search products…','পণ্য খুঁজুন…')} value={q} onChange={e=>setQ(e.target.value)} style={{maxWidth:380,borderRadius:999,marginBottom:14}}/>
         <div style={{overflowX:'auto'}}><table><thead><tr><th>{tr(lang,'Saree','শাড়ি')}</th><th>{tr(lang,'Collection','কালেকশন')}</th><th>{tr(lang,'Price','দাম')}</th><th>{tr(lang,'Stock','স্টক')}</th><th>{tr(lang,'Actions','কার্যক্রম')}</th></tr></thead>
         <tbody>{prods.filter(x=>(x.name+x.sku+x.collection).toLowerCase().includes(q.toLowerCase())).map(x=><tr key={x.id}>
-          <td><div style={{display:'flex',gap:12,alignItems:'center'}}><img src={x.img} alt="" style={{width:46,height:57,objectFit:'cover',objectPosition:'top',borderRadius:9}}/><span><b>{x.name}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{x.sku} · {x.color}</div></span></div></td>
+          <td><div style={{display:'flex',gap:12,alignItems:'center'}}><img src={x.img} alt="" style={{width:46,height:57,objectFit:'cover',objectPosition:'center 18%',borderRadius:9}}/><span><b>{x.name}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{x.sku} · {x.color}</div></span></div></td>
           <td>{colName(lang,x.collection)}</td><td>{fmtTk(x.price||null)}</td><td>{stock[x.id]??x.stock}</td>
           <td><div style={{display:'flex',gap:7,flexWrap:'wrap'}}><button className="btn btn-line" style={{padding:'8px 12px',fontSize:12.5,opacity:x.active===false?.55:1}} onClick={()=>saveProds(prods.map(y=>y.id===x.id?{...y,active:y.active===false?true:false}:y))}>{x.active===false?tr(lang,'Inactive ✕','নিষ্ক্রিয় ✕'):tr(lang,'Active ✓','সক্রিয় ✓')}</button>
           <button className="btn btn-line" style={{padding:'8px 12px',fontSize:12.5}} onClick={()=>{setPf(x);setPfFile(null);setPfPreview('')}}>{tr(lang,'Edit','সম্পাদনা')}</button>
@@ -200,7 +200,7 @@ export default function Admin(){
         <button className="btn btn-dark" style={{padding:'11px 18px'}} onClick={()=>csv('classy-inventory.csv',[['SKU','Name','Collection','Stock','State'],...prods.map(p=>[p.sku,p.name,p.collection,stock[p.id]??p.stock,(stock[p.id]??p.stock)===0?'Sold out':(stock[p.id]??p.stock)<=5?'Low':'In stock'])])}><Download size={16}/> CSV</button></div>
         <div style={{overflowX:'auto'}}><table><thead><tr><th>{tr(lang,'Saree','শাড়ি')}</th><th>{tr(lang,'Collection','কালেকশন')}</th><th>{tr(lang,'Stock (pcs)','স্টক (টি)')}</th><th>{tr(lang,'State','অবস্থা')}</th></tr></thead>
         <tbody>{prods.filter(p=>(p.name+p.sku+p.collection).toLowerCase().includes(q.toLowerCase())).map(p=>{const st=stock[p.id]??p.stock;return(<tr key={p.id}>
-          <td><div style={{display:'flex',gap:12,alignItems:'center'}}><img src={p.img} alt="" style={{width:46,height:57,objectFit:'cover',objectPosition:'top',borderRadius:9}}/><span><b>{p.name}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{p.sku}{p.active===false?' · INACTIVE':''}</div></span></div></td>
+          <td><div style={{display:'flex',gap:12,alignItems:'center'}}><img src={p.img} alt="" style={{width:46,height:57,objectFit:'cover',objectPosition:'center 18%',borderRadius:9}}/><span><b>{p.name}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{p.sku}{p.active===false?' · INACTIVE':''}</div></span></div></td>
           <td>{colName(lang,p.collection)}</td><td><input type="number" min="0" value={st} onChange={e=>saveStock(p.id,e.target.value)} style={{width:96,padding:'9px 12px'}}/></td>
           <td>{st===0?<b style={{color:'#c0392b'}}>Sold out</b>:st<=5?<b style={{color:'#d97706'}}>Low stock</b>:<b style={{color:'#157347'}}>In stock</b>}</td></tr>)})}</tbody></table></div>
       </Card>}
@@ -231,7 +231,7 @@ export default function Admin(){
         <h4 className="serif" style={{fontSize:19,marginTop:10}}>{tr(lang,'Hero banners — image / text / order / active','হিরো ব্যানার — ছবি / লেখা / ক্রম / সক্রিয়')}</h4>
         {[...(bannerDraft||content.banners||[])].sort((a,b)=>(a.order||0)-(b.order||0)).map(b=>{const upd=patch=>setBannerDraft((bannerDraft||content.banners||[]).map(x=>x.id===b.id?{...x,...patch}:x));return(
         <div key={b.id} style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14,opacity:b.active===false?.55:1}}>
-          {bannerFiles[b.id]?.type?.startsWith('video')?<video src={bannerPreviews[b.id]} controls style={{width:110,height:140,objectFit:'cover',background:'var(--cream)'}}/>:<img src={bannerPreviews[b.id]||b.img} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'top',background:'var(--cream)'}}/>}
+          {bannerFiles[b.id]?.type?.startsWith('video')?<video src={bannerPreviews[b.id]} controls style={{width:110,height:140,objectFit:'cover',background:'var(--cream)'}}/>:<img src={bannerPreviews[b.id]||b.img} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'center 18%',background:'var(--cream)'}}/>}
           <div style={{display:'grid',gap:10}}>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10}}>
               <label>Banner title<input value={b.title||''} onChange={e=>upd({title:e.target.value})}/></label>
@@ -254,7 +254,7 @@ export default function Admin(){
         <h4 className="serif" style={{fontSize:19,marginTop:10}}>{tr(lang,'Festive banner — image / text','উৎসবের ব্যানার — ছবি / লেখা')}</h4>
         {(()=>{const v=edDraft||content.editorial||{};const upd=patch=>setEdDraft({...v,...patch});return(
         <div style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14}}>
-          <img src={edPreview||v.img||'/products/saree-48.jpg'} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'top',background:'var(--cream)'}}/>
+          <img src={edPreview||v.img||'/products/saree-48.jpg'} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'center 18%',background:'var(--cream)'}}/>
           <div style={{display:'grid',gap:10}}>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10}}>
               <label>Eyebrow<input value={v.eyebrow||''} onChange={e=>upd({eyebrow:e.target.value})}/></label>
@@ -277,7 +277,7 @@ export default function Admin(){
         <h4 className="serif" style={{fontSize:19,marginTop:10}}>{tr(lang,'Visit Us — image / text','আসুন — ছবি / লেখা')}</h4>
         {(()=>{const v=visitDraft||content.visit||{};const upd=patch=>setVisitDraft({...v,...patch});return(
         <div style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14}}>
-          {visitFile?.type?.startsWith('video')?<video src={visitPreview} controls style={{width:110,height:140,objectFit:'cover',background:'var(--cream)'}}/>:<img src={visitPreview||v.img||'/products/saree-46.jpg'} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'top',background:'var(--cream)'}}/>}
+          {visitFile?.type?.startsWith('video')?<video src={visitPreview} controls style={{width:110,height:140,objectFit:'cover',background:'var(--cream)'}}/>:<img src={visitPreview||v.img||'/products/saree-46.jpg'} alt="" style={{width:110,height:140,objectFit:'cover',objectPosition:'center 18%',background:'var(--cream)'}}/>}
           <div style={{display:'grid',gap:10}}>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:10}}>
               <label>Eyebrow<input value={v.eyebrow||''} onChange={e=>upd({eyebrow:e.target.value})}/></label>

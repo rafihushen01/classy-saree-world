@@ -160,7 +160,7 @@ export default function Home(){
 
   {/* EDITORIAL BANNER */}
   <section style={{position:'relative',overflow:'hidden'}}>
-    <img loading="lazy" decoding="async" src={editorial.img||'/products/saree-48.jpg'} alt={tr(lang,'Classy Saree World festive collection','ক্লাসি শাড়ি ওয়ার্ল্ডের উৎসবের কালেকশন')} style={{width:'100%',height:'min(62vh,560px)',minHeight:380,objectFit:'cover',objectPosition:'top center'}}/>
+    <img loading="lazy" decoding="async" src={editorial.img||'/products/saree-48.jpg'} alt={tr(lang,'Classy Saree World festive collection','ক্লাসি শাড়ি ওয়ার্ল্ডের উৎসবের কালেকশন')} style={{width:'100%',height:'min(62vh,560px)',minHeight:380,objectFit:'cover',objectPosition:'center 18%'}}/>
     <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,rgba(16,13,10,.78),rgba(16,13,10,.15) 60%,transparent)',display:'flex',alignItems:'center'}}>
       <div className="wrap" style={{color:'#fff',width:'100%'}}>
         <div className="eyebrow" style={{color:'var(--gold2)'}}>{tr(lang,editorial.eyebrow||'Wedding & Festive',editorial.eyebrowBn||editorial.eyebrow||'বিয়ে ও উৎসব')}</div>
@@ -197,7 +197,7 @@ export default function Home(){
             <iframe title={tr(lang,r.title,r.titleBn)} src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent('https://www.facebook.com/reel/'+r.id)}&show_text=false&autoplay=true`}
               style={{width:'100%',aspectRatio:'9/13',border:'none',display:'block'}} allow="autoplay; encrypted-media" allowFullScreen/>:
             <button onClick={()=>setPlaying(r.id)} style={{position:'relative',display:'block',width:'100%',padding:0}}>
-              <img src={r.poster} alt={tr(lang,r.title,r.titleBn)} loading="lazy" style={{width:'100%',aspectRatio:'9/13',objectFit:'cover',objectPosition:'top'}}/>
+              <img src={r.poster} alt={tr(lang,r.title,r.titleBn)} loading="lazy" style={{width:'100%',aspectRatio:'9/13',objectFit:'cover',objectPosition:'center 18%'}}/>
               <span style={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'linear-gradient(transparent 55%,rgba(0,0,0,.7))'}}>
                 <span style={{width:62,height:62,borderRadius:'50%',background:'#fff',display:'grid',placeItems:'center',color:'#000'}}><Play size={26} fill="#000"/></span></span>
             </button>}
@@ -256,7 +256,7 @@ export default function Home(){
   {/* SHOWROOM */}
   <section id="showroom" style={{background:'var(--cream)',padding:'68px 0'}}>
     <div className="wrap" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))',gap:44,alignItems:'center'}}>
-      {/\.(mp4|webm|mov)(\?|$)/i.test(visitImg)?<video src={visitImg} controls playsInline style={{aspectRatio:'4/5',objectFit:'cover',objectPosition:'top',width:'100%'}}/>:<img src={visitImg} alt={tr(lang,visit.title||'Classy Saree World collection',visit.titleBn||'ক্লাসি শাড়ি ওয়ার্ল্ডের কালেকশন')} loading="lazy" style={{aspectRatio:'4/5',objectFit:'cover',objectPosition:'top',width:'100%'}}/>}
+      {/\.(mp4|webm|mov)(\?|$)/i.test(visitImg)?<video src={visitImg} controls playsInline style={{aspectRatio:'4/5',objectFit:'cover',objectPosition:'center 18%',width:'100%'}}/>:<img src={visitImg} alt={tr(lang,visit.title||'Classy Saree World collection',visit.titleBn||'ক্লাসি শাড়ি ওয়ার্ল্ডের কালেকশন')} loading="lazy" style={{aspectRatio:'4/5',objectFit:'cover',objectPosition:'center 18%',width:'100%'}}/>}
       <div>
         <div className="eyebrow">{tr(lang,visit.eyebrow||'Visit Us',visit.eyebrowBn||visit.eyebrow||'আসুন')}</div>
         <h2 style={{fontSize:'clamp(30px,4vw,46px)',margin:'12px 0 16px'}}>{tr(lang,visit.title||'Mirpur 10 showroom',visit.titleBn||visit.title||'মিরপুর ১০ শোরুম')}</h2>

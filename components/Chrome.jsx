@@ -142,7 +142,7 @@ export default function Chrome({children}){
     {cart.length===0?<p style={{color:'var(--muted)',marginTop:30,lineHeight:1.7}}>{tr(lang,'Your bag is empty.','আপনার ব্যাগ খালি।')}</p>:
     <>{cart.map(i=>(
       <div key={i.id} style={{display:'flex',gap:14,padding:'16px 0',borderBottom:'1px solid var(--line)'}}>
-        <Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><img src={i.img} alt={prodName(lang,i)} style={{width:72,height:96,objectFit:'cover',objectPosition:'top'}}/></Link>
+        <Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><img src={i.img} alt={prodName(lang,i)} style={{width:72,height:96,objectFit:'cover',objectPosition:'center 18%'}}/></Link>
         <div style={{flex:1,minWidth:0}}><Link href={`/product/${i.id}`} onClick={()=>setCartOpen(false)}><b>{prodName(lang,i)}</b></Link>
           <div style={{fontSize:13,color:'var(--muted)',marginTop:2}}>{i.sku} · {colorName(lang,i.color)} · {i.price?'৳'+Number(i.price).toLocaleString():tr(lang,'Price on request','দাম জানতে যোগাযোগ করুন')}</div>
           <div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}>

@@ -368,12 +368,12 @@ export default function Iris(){
     </div>
     <div ref={boxRef} style={{flex:1,overflowY:'auto',padding:16,display:'flex',flexDirection:'column',gap:10,background:'#fffdf7'}}>
       {msgs.map((m,i)=><div key={i} style={{display:'flex',flexDirection:'column',gap:8,alignSelf:m.from==='me'?'flex-end':'flex-start',maxWidth:m.cards&&m.cards.length?'100%':'86%',width:m.cards&&m.cards.length?'100%':'auto'}}>
-        {m.image&&<img src={m.image} alt="" style={{width:150,aspectRatio:'3/4',objectFit:'cover',borderRadius:12,alignSelf:'flex-end'}}/>}
+        {m.image&&<img src={m.image} alt="" style={{width:150,aspectRatio:'3/4',objectFit:'cover',objectPosition:'center 18%',borderRadius:12,alignSelf:'flex-end'}}/>}
         <div className={`msg ${m.from}`} style={{maxWidth:'100%'}}>{m.text}</div>
         {m.links&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{m.links.map(l=><a key={l.label} href={l.href} {...(l.external?{target:'_blank',rel:'noreferrer'}:{})} style={{background:'var(--black)',color:'var(--gold2)',fontWeight:800,fontSize:12.5,padding:'10px 15px',borderRadius:999}}>{l.label}</a>)}</div>}
         {m.cards&&m.cards.length>0&&<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,width:'100%'}}>
           {m.cards.map(p=><div key={p.sku} style={{background:'#fff',border:'1px solid var(--line)',borderRadius:12,overflow:'hidden'}}>
-            <a href={`/product/${p.id}`}><img src={p.img} alt={p.name} loading="lazy" style={{width:'100%',aspectRatio:'3/4',objectFit:'cover',display:'block'}}/></a>
+            <a href={`/product/${p.id}`}><img src={p.img} alt={p.name} loading="lazy" style={{width:'100%',aspectRatio:'3/4',objectFit:'cover',objectPosition:'center 18%',display:'block'}}/></a>
             <div style={{padding:'8px 10px'}}>
               <a href={`/product/${p.id}`} style={{fontWeight:800,fontSize:13,lineHeight:1.3,display:'block',color:'var(--black)'}}>{p.name}</a>
               <div style={{fontSize:11.5,opacity:.7,margin:'2px 0'}}>{p.sku} · {p.color}{p.qty>1?` · ×${p.qty}`:''}</div>

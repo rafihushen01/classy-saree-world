@@ -38,7 +38,7 @@ function TrackInner(){
       </div>
       <div style={{borderTop:'1px solid var(--line)',marginTop:18}}>
         {o.items.map((i,j)=><div key={j} style={{display:'flex',gap:14,alignItems:'center',padding:'13px 0',borderBottom:'1px solid var(--line)'}}>
-          {i.img&&<img src={i.img} alt="" style={{width:48,height:62,objectFit:'cover',objectPosition:'top'}}/>}
+          {i.img&&<img src={i.img} alt="" style={{width:48,height:62,objectFit:'cover',objectPosition:'center 18%'}}/>}
           <span style={{flex:1}}><b>{i.name}</b><div style={{color:'var(--muted)',fontSize:13}}>{i.sku} · {i.color} · {tr(lang,'Qty','পরিমাণ')} {i.qty}</div></span>
           <b>{i.price!=null?fmtTk(i.price*i.qty):tr(lang,'Price on request','দাম জানতে যোগাযোগ করুন')}</b></div>)}
       </div>

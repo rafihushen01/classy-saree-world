@@ -34,7 +34,7 @@ export default function Orders(){
     <span style={{background:'var(--black)',color:'var(--gold2)',padding:'8px 14px',fontWeight:800,fontSize:12,letterSpacing:'.07em',textTransform:'uppercase',height:'fit-content'}}>{statusName(lang,o.status)}</span></div>
    <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'16px 0'}}>{o.items.map((i,j)=>
     <Link key={j} href={`/product/${i.id}`} style={{display:'flex',gap:10,alignItems:'center',border:'1px solid var(--line)',padding:8,paddingRight:14}}>
-     {i.img&&<img src={i.img} alt="" style={{width:40,height:52,objectFit:'cover',objectPosition:'top'}}/>}
+     {i.img&&<img src={i.img} alt="" style={{width:40,height:52,objectFit:'cover',objectPosition:'center 18%'}}/>}
      <span style={{fontSize:13.5}}><b>{i.name}</b><br/><span style={{color:'var(--muted)'}}>{i.sku} · {tr(lang,'Qty','পরিমাণ')} {i.qty} · {i.price!=null?fmtTk(i.price*i.qty):tr(lang,'Price on request','দাম জানতে যোগাযোগ করুন')}</span></span></Link>)}</div>
    <div style={{display:'flex',justifyContent:'space-between',fontSize:16,borderTop:'1px solid var(--line)',paddingTop:14}}>
     <span>{tr(lang,'Total (COD, incl. delivery)','মোট (ডেলিভারিসহ COD)')}</span><b>{t.total!=null?fmtTk(t.total):tr(lang,'Confirmed on WhatsApp','WhatsApp-এ নিশ্চিত হবে')}</b></div>

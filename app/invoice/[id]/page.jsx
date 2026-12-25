@@ -50,7 +50,7 @@ export default function Invoice({params}){
       <div style={{overflowX:'auto'}}><table>
         <thead><tr><th>{tr(lang,'Saree','শাড়ি')}</th><th>{tr(lang,'Qty','পরিমাণ')}</th><th>{tr(lang,'Unit Price','একক দাম')}</th><th style={{textAlign:'right'}}>{tr(lang,'Amount','মোট')}</th></tr></thead>
         <tbody>{o.items.map((i,j)=><tr key={j}><td><div style={{display:'flex',gap:12,alignItems:'center'}}>
-          {i.img&&<img src={i.img} alt="" style={{width:44,height:57,objectFit:'cover',objectPosition:'top'}}/>}
+          {i.img&&<img src={i.img} alt="" style={{width:44,height:57,objectFit:'cover',objectPosition:'center 18%'}}/>}
           <span><b>{i.name}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{i.sku} · {i.color}</div></span></div></td>
           <td>{i.qty}</td><td>{i.price!=null?fmtTk(i.price):tr(lang,'Price on request','দাম জানতে যোগাযোগ করুন')}</td><td style={{textAlign:'right',fontWeight:800}}>{i.price!=null?fmtTk(i.price*i.qty):'—'}</td></tr>)}</tbody>
       </table></div>
