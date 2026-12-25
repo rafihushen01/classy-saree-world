@@ -131,3 +131,6 @@ td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 .wishbtn.on .heartwrap{animation:heartPop .55s cubic-bezier(.22,1,.36,1)}
 .wishbtn:active .heartwrap{transform:scale(.82)}
 @keyframes heartPop{0%{transform:scale(1)}35%{transform:scale(1.35)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+
+footer a{position:relative;z-index:1}
+@media(max-width:860px){footer{padding-bottom:170px!important}}

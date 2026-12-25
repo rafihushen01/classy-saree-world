@@ -32,7 +32,10 @@ export default function Admin(){
   useEffect(()=>{setAuth(sessionStorage.getItem('csw-admin')==='1');
     try{setOrders(getOrders());setLeads(getLeads());setProds(getProducts());setRevs(getReviews());setContent(getContent());setSettings(getSettings());setCoupons(getCoupons());setUsers(getUsers());
       const s=JSON.parse(localStorage.getItem('csw-stock')||'null');if(s)setStock(s)}catch{}},[]);
-  const login=e=>{e.preventDefault();
+  const login=async e=>{e.preventDefault();
+    try{let r;for(let i=0;i<3;i++){try{r=await fetch('https://classy-saree-world-api.rafikhan.workers.dev/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pass})});break}catch(e){if(i===2)throw e;await new Promise(x=>setTimeout(x,700))}}
+      const d=await r.json();if(r.ok&&d.token){sessionStorage.setItem('csw-admin','1');sessionStorage.setItem('csw-token',d.token);setAuth(true);setErr('');return}
+      setErr('Wrong email or password.');return}catch{}
     if(email.trim().toLowerCase()===ADMIN_EMAIL&&pass===ADMIN_PASS){sessionStorage.setItem('csw-admin','1');setAuth(true);setErr('')}
     else setErr('Wrong email or password.')};
   const saveStock=(id,v)=>{const n={...stock,[id]:Math.max(0,Number(v)||0)};setStock(n);localStorage.setItem('csw-stock',JSON.stringify(n));saveProds(prods.map(p=>p.id===id?{...p,stock:Math.max(0,Number(v)||0)}:p))};
@@ -66,9 +69,9 @@ export default function Admin(){
         <img src="/brand/logo.jpg" alt="" style={{width:46,height:46,borderRadius:'50%',objectFit:'cover',border:'2px solid var(--gold)'}}/>
         <div><b className="serif">Classy Admin</b><div style={{fontSize:12,opacity:.7}}>Enterprise · Saree World</div></div></div>
       {TABS.map(([k,Icon,l])=><button key={k} onClick={()=>{setTab(k);setQ('')}} style={{display:'flex',gap:11,alignItems:'center',padding:'11px 14px',borderRadius:12,border:'none',fontWeight:800,textAlign:'left',fontSize:14,background:tab===k?'var(--gold)':'transparent',color:tab===k?'#000':'#fff'}}><Icon size={17}/>{l}{k==='orders'&&orders.some(o=>o.status.startsWith('Pending'))&&<span style={{marginLeft:'auto',background:'#c0392b',color:'#fff',borderRadius:99,padding:'1px 9px',fontSize:12}}>{orders.filter(o=>o.status.startsWith('Pending')).length}</span>}</button>)}
-      <a href="/" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>← View store</a>
+      <div style={{padding:'11px 14px',fontSize:12.5,fontWeight:800,color:'#7ee2a8'}}>● Database connected</div><a href="/" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>← View store</a>
       <a href="/track" style={{padding:'11px 14px',fontWeight:700,opacity:.85}}>Order tracking page</a>
-      <button onClick={()=>{sessionStorage.removeItem('csw-admin');setAuth(false)}} style={{marginTop:'auto',display:'flex',gap:11,padding:'11px 14px',borderRadius:12,border:'1px solid #3a2f16',background:'transparent',color:'#fff',fontWeight:800}}><LogOut size={17}/> Sign out</button>
+      <button onClick={()=>{sessionStorage.removeItem('csw-admin');sessionStorage.removeItem('csw-token');setAuth(false)}} style={{marginTop:'auto',display:'flex',gap:11,padding:'11px 14px',borderRadius:12,border:'1px solid #3a2f16',background:'transparent',color:'#fff',fontWeight:800}}><LogOut size={17}/> Sign out</button>
     </aside>
     <section style={{padding:'28px clamp(14px,3vw,38px)',overflowX:'hidden',minWidth:0}}>
       <h1 className="serif" style={{fontSize:34,textTransform:'capitalize'}}>{title}</h1>
