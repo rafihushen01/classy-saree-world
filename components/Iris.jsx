@@ -237,8 +237,8 @@ export default function Iris(){
   const send=(text)=>{
     const t=(text||input).trim(); if(!t)return;
     // Dynamic honorific: wife/bou er jonno -> Sir; husband/jamai/nijer jonno (female buyer) -> Mam
-    if(/wife|bou|বউ|স্ত্রী|girlfriend|meye bondhu|মেয়ে বন্ধু|bon er jonno|বোনের জন্য|ma er jonno|মায়ের জন্য/i.test(t))honorRef.current='Sir';ctxRef.current.honor='Sir';
-    else if(/husband|jamai|জামাই|স্বামী|nijer jonno|নিজের জন্য|ami (meye|mohila)|আমি (মেয়ে|মহিলা)/i.test(t))honorRef.current='Mam';ctxRef.current.honor='Mam';
+    if(/wife|bou|বউ|স্ত্রী|girlfriend|meye bondhu|মেয়ে বন্ধু|bon er jonno|বোনের জন্য|ma er jonno|মায়ের জন্য/i.test(t)){honorRef.current='Sir';ctxRef.current.honor='Sir'}
+    else if(/husband|jamai|জামাই|স্বামী|nijer jonno|নিজের জন্য|ami (meye|mohila)|আমি (মেয়ে|মহিলা)/i.test(t)){honorRef.current='Mam';ctxRef.current.honor='Mam'}
     setMsgs(m=>[...m,{from:'me',text:t}]); setInput(''); setTyping(true);
     const m=bnNum(t.toLowerCase()).match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hajar|হাজার|tk|taka|টাকা|৳|bdt)?/); if(m){let v=parseFloat(m[1].replace(/,/g,'')); if(m[2]==='k'||m[2]==='hajar'||m[2]==='হাজার')v*=1000; if(v>=300)ctxRef.current.budget=Math.round(v)}
     setTimeout(()=>{setTyping(false);handle(t)},500);
