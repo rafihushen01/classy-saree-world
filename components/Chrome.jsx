@@ -93,7 +93,8 @@ export default function Chrome({children}){
 
   if(isAdmin)return <ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}><Toaster position="top-center" toastOptions={{style:{borderRadius:14,fontWeight:700}}}/>{children}</ShopCtx.Provider>;
 
-  const care=[['Track your order','অর্ডার ট্র্যাক করুন','/track'],['My Orders','আমার অর্ডার','/orders'],['My Wishlist','পছন্দের তালিকা','/wishlist'],['Cash on Delivery','ক্যাশ অন ডেলিভারি','/#shop'],['Wholesale enquiry','পাইকারি অনুসন্ধান','/#wholesale'],['Customer reviews','ক্রেতাদের রিভিউ','/#reviews'],['Showroom & directions','শোরুম ও দিকনির্দেশনা','/#showroom'],['Watch our videos','ভিডিও দেখুন','/#videos']];
+  const isAdminRole=session?.role==='admin';const isUserRole=!!session&&!isAdminRole;
+  const care=isAdminRole?[['Open dashboard','ড্যাশবোর্ড খুলুন','/admin']]:[['Track your order','অর্ডার ট্র্যাক করুন','/track'],['My Orders','আমার অর্ডার','/orders'],['My Wishlist','পছন্দের তালিকা','/wishlist'],['Cash on Delivery','ক্যাশ অন ডেলিভারি','/#shop'],['Wholesale enquiry','পাইকারি অনুসন্ধান','/#wholesale'],['Customer reviews','ক্রেতাদের রিভিউ','/#reviews'],['Showroom & directions','শোরুম ও দিকনির্দেশনা','/#showroom'],['Watch our videos','ভিডিও দেখুন','/#videos']];
 
   return(<ShopCtx.Provider value={{cart,wish,addCart,toggleWish,setCartOpen}}><Toaster position="top-center" toastOptions={{style:{borderRadius:14,fontWeight:700}}}/>
   <div className="announce">{tr(lang,'Cash on Delivery all over Bangladesh · Retail & Wholesale · Mirpur 10 Showroom','সারা দেশে ক্যাশ অন ডেলিভারি · খুচরা ও পাইকারি · মিরপুর ১০ শোরুম')}</div>
@@ -103,7 +104,8 @@ export default function Chrome({children}){
       <span><span className="serif brandname" style={{display:'block',fontSize:19,whiteSpace:'nowrap',fontWeight:700,lineHeight:1.05}}>Classy Saree World</span>
       <span className="brandtag" style={{fontSize:10.5,letterSpacing:'.28em',whiteSpace:'nowrap',textTransform:'uppercase',color:'var(--muted)'}}>{tr(lang,'Stay stylish · Stay new','স্টাইলিশ থাকুন · নতুন থাকুন')}</span></span></Link>
     <nav className="mainnav">
-      <Link href="/#shop">{tr(lang,'Shop','শপ')}</Link><a href="/wishlist">{tr(lang,'Wishlist','পছন্দ')}</a><a href="/track">{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
+      <Link href="/#shop">{tr(lang,'Shop','শপ')}</Link>
+      {isAdminRole?<a href="/admin">{tr(lang,'Dashboard','ড্যাশবোর্ড')}</a>:isUserRole?<><a href="/wishlist">{tr(lang,'Wishlist','পছন্দ')}</a><a href="/track">{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a></>:null}
     </nav>
     <div style={{marginLeft:'auto',display:'flex',gap:10,alignItems:'center'}} className="headacts">
       <SearchBar lang={lang}/>
@@ -118,18 +120,14 @@ export default function Chrome({children}){
               ?<a role="menuitem" href="/admin" style={{display:'flex',gap:10,alignItems:'center',padding:'11px 12px',borderRadius:12,background:'var(--black)',color:'#fff',fontWeight:800}}><LayoutDashboard size={17}/>{tr(lang,'Open dashboard','ড্যাশবোর্ড খুলুন')}</a>
               :<><a role="menuitem" href="/profile" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My profile','আমার প্রোফাইল')}</a>
 </>}
-            <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
+            {isUserRole&&<><a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
             <a role="menuitem" href="/track" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
             <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a>
-            <a role="menuitem" href="/#videos" onClick={()=>setProfileOpen(false)} style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Videos','ভিডিও')}</a>
+            <a role="menuitem" href="/#videos" onClick={()=>setProfileOpen(false)} style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Videos','ভিডিও')}</a></>}
             <button role="menuitem" onClick={()=>{signOut();setSession(null);setProfileOpen(false)}} style={{display:'flex',gap:10,alignItems:'center',padding:'10px 12px',borderRadius:12,border:'none',background:'transparent',fontWeight:700,textAlign:'left',cursor:'pointer'}}><LogOut size={16}/>{tr(lang,'Sign out','সাইন আউট')}</button>
           </>:<>
             <button role="menuitem" onClick={()=>{setAuthMode('signin');setAuthOpen(true);setProfileOpen(false)}} style={{padding:'11px 12px',borderRadius:12,border:'none',background:'var(--black)',color:'#fff',fontWeight:800,cursor:'pointer'}}>{tr(lang,'Sign in','সাইন ইন')}</button>
             <button role="menuitem" onClick={()=>{setAuthMode('signup');setAuthOpen(true);setProfileOpen(false)}} style={{padding:'11px 12px',borderRadius:12,border:'1px solid var(--line)',background:'#fff',fontWeight:800,cursor:'pointer'}}>{tr(lang,'Create account','অ্যাকাউন্ট তৈরি করুন')}</button>
-            <a role="menuitem" href="/orders" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Orders','আমার অর্ডার')}</a>
-            <a role="menuitem" href="/track" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Track Order','অর্ডার ট্র্যাক')}</a>
-            <a role="menuitem" href="/wishlist" style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'My Wishlist','পছন্দের তালিকা')}</a>
-            <a role="menuitem" href="/#videos" onClick={()=>setProfileOpen(false)} style={{padding:'10px 12px',borderRadius:12,fontWeight:700}}>{tr(lang,'Videos','ভিডিও')}</a>
             </>}
         </span></>}
       </span>
@@ -160,8 +158,8 @@ export default function Chrome({children}){
   {!isPdp&&<nav className="mobilenav">
     <Link href="/"><Home size={20}/>{tr(lang,'Home','হোম')}</Link>
     <Link href="/#shop"><LayoutGrid size={20}/>{tr(lang,'Shop','শপ')}</Link>
-    <a href="/wishlist" style={{position:'relative'}}><Heart size={20} fill={wish.length?'#9b1b30':'none'} color={wish.length?'#9b1b30':'currentColor'}/>{tr(lang,'Wishlist','পছন্দ')}{wish.length>0&&<span className="cartcount" style={{top:0,right:'18%'}}>{wish.length}</span>}</a>
-    <a href="/orders"><Package size={21} strokeWidth={2.1}/>{tr(lang,'Orders','অর্ডার')}</a>
+    {isAdminRole?<a href="/admin"><LayoutDashboard size={20}/>{tr(lang,'Dashboard','ড্যাশবোর্ড')}</a>:isUserRole?<><a href="/wishlist" style={{position:'relative'}}><Heart size={20} fill={wish.length?'#9b1b30':'none'} color={wish.length?'#9b1b30':'currentColor'}/>{tr(lang,'Wishlist','পছন্দ')}{wish.length>0&&<span className="cartcount" style={{top:0,right:'18%'}}>{wish.length}</span>}</a>
+    <a href="/orders"><Package size={21} strokeWidth={2.1}/>{tr(lang,'Orders','অর্ডার')}</a></>:null}
     <button onClick={()=>setCartOpen(true)} style={{position:'relative'}}><ShoppingBag size={20}/>{tr(lang,'Bag','ব্যাগ')}{count>0&&<span className="cartcount" style={{top:0,right:'22%'}}>{count}</span>}</button>
   </nav>}
 
