@@ -22,18 +22,18 @@ export default function Admin(){
   const [q,setQ]=useState('');const [sideOpen,setSideOpen]=useState(false);const [featQ,setFeatQ]=useState('');const [pins,setPins]=useState(['orders','products','content']);const [upMsg,setUpMsg]=useState('');const [statusF,setStatusF]=useState('All');const [selOrder,setSelOrder]=useState(null);
   const [prods,setProds]=useState(productsData);const [revs,setRevs]=useState(DEFAULT_REVIEWS);const [content,setContent]=useState(DEFAULT_CONTENT);
   const [settings,setSettings]=useState(DEFAULT_SETTINGS);const [coupons,setCoupons]=useState(DEFAULT_COUPONS);const [users,setUsers]=useState(DEFAULT_USERS);
-  const [pf,setPf]=useState({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',stock:10,badge:'',price:'',active:true});const [pfFile,setPfFile]=useState(null);const [pfPreview,setPfPreview]=useState('');const [bannerDraft,setBannerDraft]=useState(null);const [visitDraft,setVisitDraft]=useState(null);const [edDraft,setEdDraft]=useState(null);const [edFile,setEdFile]=useState(null);const [edPreview,setEdPreview]=useState('');const [visitFile,setVisitFile]=useState(null);const [visitPreview,setVisitPreview]=useState('');const [bannerFiles,setBannerFiles]=useState({});const [bannerPreviews,setBannerPreviews]=useState({});const [saving,setSaving]=useState(false);
+  const [pf,setPf]=useState({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',video:'',stock:10,badge:'',price:'',active:true});const [pfFile,setPfFile]=useState(null);const [pfPreview,setPfPreview]=useState('');const [pfVidFile,setPfVidFile]=useState(null);const [pfVidPreview,setPfVidPreview]=useState('');const [bannerDraft,setBannerDraft]=useState(null);const [visitDraft,setVisitDraft]=useState(null);const [edDraft,setEdDraft]=useState(null);const [edFile,setEdFile]=useState(null);const [edPreview,setEdPreview]=useState('');const [visitFile,setVisitFile]=useState(null);const [visitPreview,setVisitPreview]=useState('');const [bannerFiles,setBannerFiles]=useState({});const [bannerPreviews,setBannerPreviews]=useState({});const [saving,setSaving]=useState(false);
   const [rf,setRf]=useState({id:null,name:'',area:'',text:'',real:false});
   const [cf,setCf]=useState({id:null,code:'',type:'percent',value:10,active:true,note:''});
   const [uf,setUf]=useState({id:null,name:'',email:'',role:'Order Manager',active:true});
-  const notifySave=async(p)=>{try{await p;toast.success(tr(lang,'Saved successfully','সফলভাবে সংরক্ষিত হয়েছে'),{id:'admin-save'})}catch(e){toast.error(e.message||tr(lang,'Save failed','সংরক্ষণ ব্যর্থ'),{id:'admin-save'})}};
-  const saveProds=v=>{setProds(v);notifySave(save('csw-products',v))};
-  const saveRevs=v=>{setRevs(v);notifySave(save('csw-reviews',v))};
-  const saveContent=v=>{setContent(v);notifySave(save('csw-content',v))};
-  const saveSettings=v=>{setSettings(v);notifySave(save('csw-settings',v))};
-  const saveCoupons=v=>{setCoupons(v);notifySave(save('csw-coupons',v))};
-  const saveUsers=v=>{setUsers(v);notifySave(save('csw-users',v))};
-  const saveAllOrders=v=>{setOrders(v);notifySave(saveOrders(v))};
+  const notifySave=async(p)=>{try{await p;toast.success(tr(lang,'Saved successfully','সফলভাবে সংরক্ষিত হয়েছে'),{id:'admin-save'});return true}catch(e){toast.error(e.message||tr(lang,'Save failed','সংরক্ষণ ব্যর্থ'),{id:'admin-save'});return false}};
+  const saveProds=v=>{setProds(v);return notifySave(save('csw-products',v))};
+  const saveRevs=v=>{setRevs(v);return notifySave(save('csw-reviews',v))};
+  const saveContent=v=>{setContent(v);return notifySave(save('csw-content',v))};
+  const saveSettings=v=>{setSettings(v);return notifySave(save('csw-settings',v))};
+  const saveCoupons=v=>{setCoupons(v);return notifySave(save('csw-coupons',v))};
+  const saveUsers=v=>{setUsers(v);return notifySave(save('csw-users',v))};
+  const saveAllOrders=v=>{setOrders(v);return notifySave(saveOrders(v))};
   useEffect(()=>{setAuth(getSession()?.role==='admin');
     try{setOrders(getOrders());setLeads(getLeads());setProds(getProducts());setRevs(getReviews());setContent(getContent());setSettings(getSettings());setCoupons(getCoupons());setUsers(getUsers());
       const s=JSON.parse(localStorage.getItem('csw-stock')||'null');if(s)setStock(s);const pn=JSON.parse(localStorage.getItem('csw-admin-pins')||'null');if(Array.isArray(pn))setPins(pn);const h=location.hash.replace('#','');if(h)setTab(h)}catch{}},[]);
@@ -171,19 +171,23 @@ export default function Admin(){
           <select value={pf.collection} onChange={e=>setPf({...pf,collection:e.target.value})}>{COLS.map(c=><option key={c} value={c}>{colName(lang,c)}</option>)}</select>
           <input placeholder={tr(lang,'Colour','রং')} value={pf.color} onChange={e=>setPf({...pf,color:e.target.value})}/>
           <div style={{display:'grid',gap:8}}><input placeholder={tr(lang,'Image URL','ছবির URL')} value={pfPreview?'':pf.img} onChange={e=>{setPfFile(null);setPfPreview('');setPf({...pf,img:e.target.value})}}/>
-          <label className="btn btn-line" style={{padding:'10px 14px',fontSize:13,cursor:'pointer',justifyContent:'center'}}><ImagePlus size={16}/> {tr(lang,'Choose photo','ছবি বেছে নিন')}<input type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setPfFile(f);setPfPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
+          <label className="btn btn-line" style={{padding:'10px 14px',fontSize:13,cursor:'pointer',justifyContent:'center'}}><ImagePlus size={16}/> {tr(lang,'Choose photo','ছবি বেছে নিন')}<input type="file" accept="image/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setPfFile(f);setPfPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
+          <input placeholder={tr(lang,'Video URL (optional)','ভিডিও URL (ঐচ্ছিক)')} value={pfVidPreview?'':(pf.video||'')} onChange={e=>{setPfVidFile(null);setPfVidPreview('');setPf({...pf,video:e.target.value})}}/>
+          <label className="btn btn-line" style={{padding:'10px 14px',fontSize:13,cursor:'pointer',justifyContent:'center'}}><ImagePlus size={16}/> {tr(lang,'Choose video','ভিডিও বেছে নিন')}<input type="file" accept="video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setPfVidFile(f);setPfVidPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
+          {(pfVidPreview||pf.video)&&<video src={pfVidPreview||pf.video} controls playsInline style={{width:120,height:92,objectFit:'cover',borderRadius:10,background:'#000'}}/>}
           {(pfPreview||pf.img)&&(pfFile?.type?.startsWith('video')?<video src={pfPreview} controls style={{width:120,height:92,objectFit:'cover',borderRadius:10}}/>:<img src={pfPreview||pf.img} alt="" style={{width:74,height:92,objectFit:'cover',objectPosition:'center 18%',borderRadius:10}}/>)}</div>
           <input type="number" placeholder={tr(lang,'Stock','স্টক')} value={pf.stock} onChange={e=>setPf({...pf,stock:Number(e.target.value)})}/>
           <input type="number" min="0" placeholder={tr(lang,'Price ৳ (blank = Price on request)','দাম ৳ (খালি = দাম জানতে যোগাযোগ করুন)')} value={pf.price||''} onChange={e=>setPf({...pf,price:e.target.value?Number(e.target.value):''})}/>
           <input placeholder={tr(lang,'Badge (optional)','ব্যাজ (ঐচ্ছিক)')} value={pf.badge} onChange={e=>setPf({...pf,badge:e.target.value})}/>
         </div>
         <div style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:20}}>
-          <button className="btn btn-gold" disabled={saving} onClick={async()=>{if(!pf.name||saving)return;setSaving(true);let img=pf.img;
+          <button className="btn btn-gold" disabled={saving} onClick={async()=>{if(!pf.name||saving)return;setSaving(true);let img=pf.img,video=pf.video||'';
             if(pfFile){const u=await uploadImage(pfFile,'classy-saree-world/products');if(!u){setSaving(false);return}img=u}
-            const nid=pf.id||Math.max(0,...prods.map(x=>x.id))+1;const item={...pf,img,id:nid,sku:pf.sku||'CSW-'+String(nid).padStart(3,'0')};
-            saveProds(pf.id?prods.map(x=>x.id===pf.id?item:x):[item,...prods]);
-            setPf({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',stock:10,badge:'',price:'',active:true});setPfFile(null);setPfPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):pf.id?tr(lang,'Update product','পণ্য হালনাগাদ করুন'):tr(lang,'Create product','পণ্য তৈরি করুন')}</button>
-          {pf.id&&<button className="btn btn-line" onClick={()=>{setPf({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',stock:10,badge:'',price:'',active:true});setPfFile(null);setPfPreview('')}}>Cancel</button>}
+            if(pfVidFile){const u=await uploadImage(pfVidFile,'classy-saree-world/products');if(!u){setSaving(false);return}video=u}
+            const nid=pf.id||Math.max(0,...prods.map(x=>x.id))+1;const item={...pf,img,video,id:nid,sku:pf.sku||'CSW-'+String(nid).padStart(3,'0')};
+            if(await saveProds(pf.id?prods.map(x=>x.id===pf.id?item:x):[item,...prods])){
+            setPf({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',video:'',stock:10,badge:'',price:'',active:true});setPfFile(null);setPfPreview('');setPfVidFile(null);setPfVidPreview('')}setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):pf.id?tr(lang,'Update product','পণ্য হালনাগাদ করুন'):tr(lang,'Create product','পণ্য তৈরি করুন')}</button>
+          {pf.id&&<button className="btn btn-line" onClick={()=>{setPf({id:null,name:'',sku:'',collection:'Budget Party',color:'',img:'/products/saree-50.jpg',video:'',stock:10,badge:'',price:'',active:true});setPfFile(null);setPfPreview('');setPfVidFile(null);setPfVidPreview('')}}>Cancel</button>}
           <button className="btn btn-line" onClick={()=>saveProds(productsData)}>Reset 60 seed</button>
           <button className="btn btn-line" onClick={()=>csv('classy-products.csv',[['SKU','Name','Collection','Colour','Stock','Price','Active'],...prods.map(p=>[p.sku,p.name,p.collection,p.color,p.stock,p.price||'Price on request',p.active!==false])])}><Download size={15}/> CSV</button>
         </div>
@@ -193,7 +197,7 @@ export default function Admin(){
           <td><div style={{display:'flex',gap:12,alignItems:'center'}}><img src={x.img} alt="" style={{width:46,height:57,objectFit:'cover',objectPosition:'center 18%',borderRadius:9}}/><span><b>{x.name}</b><div style={{color:'var(--muted)',fontSize:12.5}}>{x.sku} · {x.color}</div></span></div></td>
           <td>{colName(lang,x.collection)}</td><td>{fmtTk(x.price||null)}</td><td>{stock[x.id]??x.stock}</td>
           <td><div style={{display:'flex',gap:7,flexWrap:'wrap'}}><button className="btn btn-line" style={{padding:'8px 12px',fontSize:12.5,opacity:x.active===false?.55:1}} onClick={()=>saveProds(prods.map(y=>y.id===x.id?{...y,active:y.active===false?true:false}:y))}>{x.active===false?tr(lang,'Inactive ✕','নিষ্ক্রিয় ✕'):tr(lang,'Active ✓','সক্রিয় ✓')}</button>
-          <button className="btn btn-line" style={{padding:'8px 12px',fontSize:12.5}} onClick={()=>{setPf(x);setPfFile(null);setPfPreview('')}}>{tr(lang,'Edit','সম্পাদনা')}</button>
+          <button className="btn btn-line" style={{padding:'8px 12px',fontSize:12.5}} onClick={()=>{setPf({video:'',...x});setPfFile(null);setPfPreview('');setPfVidFile(null);setPfVidPreview('')}}>{tr(lang,'Edit','সম্পাদনা')}</button>
           <button className="btn" style={{padding:'8px 12px',fontSize:12.5,background:'#c0392b',color:'#fff'}} onClick={()=>{if(confirm('Delete '+x.sku+'?'))saveProds(prods.filter(y=>y.id!==x.id))}}>{tr(lang,'Delete','মুছুন')}</button></div></td></tr>)}</tbody></table></div>
       </Card>}
 
@@ -252,7 +256,7 @@ export default function Admin(){
         <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button className="btn btn-line" onClick={()=>setBannerDraft([...(bannerDraft||content.banners||[]),{id:'b'+Date.now(),img:'/products/saree-01.jpg',title:'New banner',subtitle:'',link:'#shop',order:(bannerDraft||content.banners||[]).length+1,active:true}])}>+ Add banner</button>
         <button className="btn btn-gold" disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let banners=[...(bannerDraft||content.banners||[])];
           for(const b of banners){if(bannerFiles[b.id]){const u=await uploadImage(bannerFiles[b.id],'classy-saree-world/banners');if(!u){setSaving(false);return}b.img=u}}
-          await saveContent({...content,banners});setBannerDraft(null);setBannerFiles({});setBannerPreviews({});setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save banners','ব্যানার সংরক্ষণ করুন')}</button></div>
+          if(await saveContent({...content,banners})){setBannerDraft(null);setBannerFiles({});setBannerPreviews({})}setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save banners','ব্যানার সংরক্ষণ করুন')}</button></div>
         <h4 className="serif" style={{fontSize:19,marginTop:10}}>{tr(lang,'Festive banner — image / text','উৎসবের ব্যানার — ছবি / লেখা')}</h4>
         {(()=>{const v=edDraft||content.editorial||{};const upd=patch=>setEdDraft({...v,...patch});return(
         <div style={{display:'grid',gridTemplateColumns:'110px 1fr',gap:14,border:'1px solid var(--line)',padding:14}}>
@@ -272,7 +276,7 @@ export default function Admin(){
               <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}><ImagePlus size={15}/> {tr(lang,'Choose image','ছবি বেছে নিন')}<input type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setEdDraft(v);setEdFile(f);setEdPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
               <button className="btn btn-gold" style={{padding:'9px 16px',fontSize:12.5}} disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let editorial={...v};
                 if(edFile){const u=await uploadImage(edFile,'classy-saree-world/banners');if(!u){setSaving(false);return}editorial.img=u}
-                await saveContent({...content,editorial});setEdDraft(null);setEdFile(null);setEdPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save festive banner','উৎসবের ব্যানার সংরক্ষণ করুন')}</button>
+                if(await saveContent({...content,editorial})){setEdDraft(null);setEdFile(null);setEdPreview('')}setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save festive banner','উৎসবের ব্যানার সংরক্ষণ করুন')}</button>
             </div>
           </div>
         </div>)})()}
@@ -297,7 +301,7 @@ export default function Admin(){
               <label className="btn btn-line" style={{padding:'9px 14px',fontSize:12.5,cursor:'pointer'}}><ImagePlus size={15}/> {tr(lang,'Choose image','ছবি বেছে নিন')}<input type="file" accept="image/*,video/*" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0];if(f){setVisitDraft(v);setVisitFile(f);setVisitPreview(URL.createObjectURL(f))}e.target.value=''}}/></label>
               <button className="btn btn-gold" style={{padding:'9px 16px',fontSize:12.5}} disabled={saving} onClick={async()=>{if(saving)return;setSaving(true);let visit={...v};
                 if(visitFile){const u=await uploadImage(visitFile,'classy-saree-world/visit');if(!u){setSaving(false);return}visit.img=u}
-                await saveContent({...content,visit});setVisitDraft(null);setVisitFile(null);setVisitPreview('');setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save Visit Us','আসুন সংরক্ষণ করুন')}</button>
+                if(await saveContent({...content,visit})){setVisitDraft(null);setVisitFile(null);setVisitPreview('')}setSaving(false)}}>{saving?tr(lang,'Saving…','সংরক্ষণ হচ্ছে…'):tr(lang,'Save Visit Us','আসুন সংরক্ষণ করুন')}</button>
             </div>
           </div>
         </div>)})()}

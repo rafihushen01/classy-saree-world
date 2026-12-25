@@ -20,7 +20,7 @@ export default function ProductView({p,similar}){
   const lang=useLang();
   const {addCart,wish,toggleWish,setCartOpen}=useShop();
   const [view,setView]=useState(0);const [qty,setQty]=useState(1);const [zoom,setZoom]=useState(false);
-  const [openAcc,setOpenAcc]=useState(0);const [price,setPrice]=useState(p.price||null);const [inactive,setInactive]=useState([]);useEffect(()=>{try{const adm=JSON.parse(localStorage.getItem('csw-products')||'[]');setInactive(adm.filter(x=>x.active===false).map(x=>x.id));const a=(JSON.parse(localStorage.getItem('csw-products')||'[]')).find(x=>x.id===p.id);if(a&&a.price!=null&&a.price!=='')setPrice(Number(a.price))}catch{}},[p.id]);const [copied,setCopied]=useState(false);
+  const [openAcc,setOpenAcc]=useState(0);const [price,setPrice]=useState(p.price||null);const [media,setMedia]=useState({img:p.img,video:p.video||''});const [inactive,setInactive]=useState([]);useEffect(()=>{try{const adm=JSON.parse(localStorage.getItem('csw-products')||'[]');setInactive(adm.filter(x=>x.active===false).map(x=>x.id));const a=(JSON.parse(localStorage.getItem('csw-products')||'[]')).find(x=>x.id===p.id);if(a){if(a.price!=null&&a.price!=='')setPrice(Number(a.price));setMedia({img:a.img||p.img,video:a.video||''})}}catch{}},[p.id]);const [copied,setCopied]=useState(false);
   const d=lang==='bn'?(DETAIL_BN[p.collection]||DETAIL_BN['Premium Imported']):detail(p);const wished=wish.includes(p.id);
   const msg=lang==='bn'
     ?`আসসালামু আলাইকুম! আমি এই শাড়িটি চাই:\n${prodName(lang,p)} (${p.sku})\nকালেকশন: ${colName(lang,p.collection)} · রঙ: ${colorName(lang,p.color)}\nপরিমাণ: ${qty}\nদাম ও ডেলিভারি চার্জ জানাবেন।`
@@ -47,15 +47,16 @@ export default function ProductView({p,similar}){
     <section className="pdp">
       <div className="gallery">
         <div className="gmain" onClick={()=>setZoom(true)}>
-          <img src={p.img} alt={`${prodName(lang,p)} ${colorName(lang,p.color)} ${p.sku} — ${tr(lang,VIEWS[view].label,VIEWS[view].bn)}`}
+          <img src={media.img} alt={`${prodName(lang,p)} ${colorName(lang,p.color)} ${p.sku} — ${tr(lang,VIEWS[view].label,VIEWS[view].bn)}`}
             style={{objectPosition:VIEWS[view].pos,transform:`scale(${VIEWS[view].scale})`}}/>
           {p.badge&&<span className="badge">{badgeName(lang,p.badge)}</span>}
           <span style={{position:'absolute',bottom:14,right:14,background:'rgba(255,255,255,.94)',fontSize:11.5,fontWeight:800,letterSpacing:'.1em',textTransform:'uppercase',padding:'7px 12px'}}>{tr(lang,VIEWS[view].label,VIEWS[view].bn)} · {tr(lang,'Tap to zoom','জুম করতে ট্যাপ করুন')}</span>
         </div>
         <div className="gthumbs">{VIEWS.map((v,i)=>(
           <button key={v.label} className={view===i?'on':''} onClick={()=>setView(i)} aria-label={tr(lang,v.label,v.bn)}>
-            <img src={p.img} alt="" style={{objectPosition:v.pos,transform:`scale(${v.scale})`}}/></button>))}
+            <img src={media.img} alt="" style={{objectPosition:v.pos,transform:`scale(${v.scale})`}}/></button>))}
         </div>
+        {media.video&&<video src={media.video} controls playsInline poster={media.img} style={{width:'100%',aspectRatio:'4/5',objectFit:'cover',background:'#000',marginTop:14}}/>}
         <p style={{fontSize:13,color:'var(--muted)',marginTop:12,lineHeight:1.6}}>{tr(lang,'Real photo. Colour may vary slightly by screen.','আসল ছবি। স্ক্রিন অনুযায়ী রঙ সামান্য ভিন্ন হতে পারে।')}</p>
       </div>
 
@@ -136,6 +137,6 @@ export default function ProductView({p,similar}){
 
     {zoom&&<div className="lightbox" onClick={()=>setZoom(false)}>
       <button aria-label={tr(lang,'Close zoom','জুম বন্ধ করুন')} style={{position:'absolute',top:18,right:18,color:'#fff'}}><X size={30}/></button>
-      <img src={p.img} alt={`${prodName(lang,p)} ${p.sku}`}/></div>}
+      <img src={media.img} alt={`${prodName(lang,p)} ${p.sku}`}/></div>}
   </main>);
 }

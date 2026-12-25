@@ -14,6 +14,12 @@ async function verifyJwt(t){try{const[h,b,sig]=String(t||'').split('.');if(!h||!
  if(!await crypto.subtle.verify('HMAC',k,raw,new TextEncoder().encode(h+'.'+b)))return null;
  const payload=JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/')));
  return payload.exp*1000>Date.now()?payload:null}catch{return null}}
+const legacyToken=async()=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const sig=await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(ADMIN_EMAIL+':'+ADMIN_PASS));
+ return [...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const isAdmin=async req=>{const t=(req.headers.get('authorization')||'').replace(/^Bearer /,'');
+ if(t&&t===await legacyToken())return true;
+ const c=await verifyJwt(t);return c?.role==='admin'};
 const hashPw=async(pw,salt)=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));
  return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 async function init(env){
@@ -61,7 +67,7 @@ export default{async fetch(req,env){
   if(req.method==='POST'&&p==='leads'){const b=await req.json();const lead={...b,at:b.at||new Date().toISOString()};
    await env.DB.prepare("INSERT INTO docs VALUES('leads',?,?)").bind(String(Date.now()),JSON.stringify(lead)).run();return J({ok:true,lead});}
   if(req.method==='PUT'&&p.startsWith('state/')){
-   const claims=await verifyJwt((req.headers.get('authorization')||'').replace(/^Bearer /,''));if(claims?.role!=='admin')return J({error:'unauthorized'},401);
+   if(!await isAdmin(req))return J({error:'unauthorized'},401);
    const key=p.slice(6);const body=await req.json();
    if(key==='csw-content'||key==='csw-settings'){await env.DB.prepare("INSERT OR REPLACE INTO docs VALUES('meta',?,?)").bind(key.slice(4),JSON.stringify(body)).run();return J({ok:true});}
    const COLS={'csw-products':'products','csw-reviews':'reviews','csw-coupons':'coupons','csw-users':'users','csw-leads':'leads','csw-orders-admin':'orders'};
